@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000/api/market-data';
+const API_URL = '/api/market-data';
 
 document.addEventListener('DOMContentLoaded', () => {
     const tableBody = document.getElementById('market-data-body');
