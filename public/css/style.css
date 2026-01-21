@@ -449,12 +449,62 @@ h2 {
 
 /* Footer */
 footer {
-    padding: 40px 0;
+    padding: 60px 0 20px;
+    background: rgba(2, 10, 28, 0.8);
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.footer-brand p {
+    color: var(--text-gray);
+    max-width: 300px;
+    margin-top: 15px;
+}
+
+.footer-links h4,
+.footer-contact h4 {
+    color: var(--text-white);
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+}
+
+.footer-links ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-links a {
+    color: var(--text-gray);
+    font-size: 0.95rem;
+}
+
+.footer-links a:hover {
+    color: var(--primary-cyan);
+}
+
+.footer-contact p {
+    color: var(--text-gray);
+    margin-bottom: 10px;
+}
+
+.footer-contact a {
+    color: var(--primary-cyan);
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
     text-align: center;
     color: var(--text-gray);
     font-size: 0.9rem;
-    border-top: 1px solid var(--border-color);
-    margin-top: auto;
 }
 
 /* Responsive */
@@ -560,8 +610,46 @@ footer {
     }
 
     .main-nav .mobile-action {
-        display: inline-block;
-        margin-top: 30px;
+        display: block;
+        /* Full block */
+        margin-top: 40px;
+        padding: 0 20px;
+        /* Add padding from sides */
+    }
+
+    .main-nav .mobile-action .btn {
+        width: 100%;
+        /* Full width */
+        padding: 16px 0;
+        /* Taller button */
+        font-size: 1.2rem;
+        background: linear-gradient(90deg, var(--primary-cyan), #00ffcc);
+        /* Vibrant Gradient */
+        box-shadow: 0 4px 15px rgba(46, 181, 196, 0.4);
+        border: none;
+        color: #020a1c;
+        /* Dark text for contrast on bright button */
+        font-weight: 700;
+    }
+
+    /* Footer Mobile */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        /* Stack vertically */
+        text-align: center;
+        gap: 30px;
+    }
+
+    .footer-brand,
+    .footer-links,
+    .footer-contact {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .footer-brand p {
+        margin: 15px auto 0;
     }
 
     .tabs-nav {
