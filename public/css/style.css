@@ -251,9 +251,8 @@ h2 {
     width: 100%;
     height: 100%;
     position: relative;
-    background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiIHN0cm9rZS13aWR0aD0iMSIvPjwvc3ZnPg==');
-    /* Simple circle pattern */
-    background-size: 50px 50px;
+    background: none;
+    /* Remove circle pattern */
 }
 
 .floating-card {
@@ -383,7 +382,11 @@ h2 {
 
 /* Table */
 .table-container {
-    background: rgba(14, 21, 37, 0.6);
+    background: #020a1c;
+    /* Solid background to block stream */
+    position: relative;
+    z-index: 2;
+    /* Sit above the stream */
     border-radius: 8px;
     border-radius: 8px;
     overflow-x: auto;
@@ -509,8 +512,31 @@ footer {
 
 /* Responsive */
 @media (max-width: 768px) {
+
+    /* Mobile Typography */
     h1 {
-        font-size: 2.5rem;
+        font-size: 2.2rem;
+        /* Slightly smaller for better fit */
+        line-height: 1.2;
+    }
+
+    h2 {
+        font-size: 1.75rem;
+        margin-bottom: 20px;
+    }
+
+    h3 {
+        font-size: 1.4rem;
+    }
+
+    p {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .hero-text p {
+        font-size: 1rem;
+        /* Fix inconsistent hero text */
     }
 
     /* Force full width for all containers on mobile */
@@ -661,13 +687,83 @@ footer {
         flex-direction: column;
         text-align: center;
     }
+
+    /* Responsive Table - Card View */
+    .table-container {
+        border: none;
+        background: transparent;
+        overflow-x: visible;
+        /* Disable scroll, we use cards now */
+    }
+
+    .market-table thead,
+    .full-data-table thead {
+        display: none;
+        /* Hide header */
+    }
+
+    .market-table tbody,
+    .market-table tr,
+    .market-table td,
+    .full-data-table tbody,
+    .full-data-table tr,
+    .full-data-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .market-table tr,
+    .full-data-table tr {
+        margin-bottom: 15px;
+        background: rgba(14, 21, 37, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+    .market-table td,
+    .full-data-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: right;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .market-table td:last-child {
+        border-bottom: none;
+    }
+
+    .market-table td::before,
+    .full-data-table td::before {
+        content: attr(data-label);
+        font-weight: 500;
+        color: var(--text-gray);
+        margin-right: 15px;
+    }
+
+    .symbol-cell {
+        font-size: 1.2rem;
+        color: var(--primary-cyan);
+        border-bottom: 1px solid var(--border-color) !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 10px;
+    }
+
+    .market-table tr:hover {
+        background: rgba(14, 21, 37, 0.8);
+        transform: none;
+        /* Disable desktop hover effect */
+    }
 }
 
 /* Partner Section */
 .partner-section {
     padding: 80px 0;
     border-top: 1px solid var(--border-color);
-    background: linear-gradient(to top, rgba(46, 181, 196, 0.05), transparent);
+    background: linear-gradient(to top, rgba(46, 181, 196, 0.02), transparent);
+    /* Very faint */
 }
 
 .partner-content {
@@ -706,7 +802,8 @@ footer {
 .about-hero {
     padding: 150px 0 80px;
     text-align: center;
-    background: radial-gradient(circle at center, rgba(0, 255, 233, 0.1) 0%, transparent 60%);
+    background: transparent;
+    /* Allow canvas to show */
 }
 
 .about-hero h1 {
@@ -817,4 +914,190 @@ footer {
         transform: translateY(200px) scale(1.2);
         opacity: 0;
     }
+}
+
+/* Final Mobile Overrides for Specific Pages */
+@media (max-width: 768px) {
+
+    /* About Page Hero */
+    .about-hero h1 {
+        font-size: 2.4rem;
+        /* Override the 3rem desktop style */
+    }
+
+    .about-hero p {
+        font-size: 1rem;
+        padding: 0 10px;
+    }
+
+    /* Value Cards */
+    .value-card {
+        padding: 20px;
+    }
+
+    .value-card h3 {
+        font-size: 1.3rem;
+    }
+}
+
+/* --- New Header Animations --- */
+
+/* 1. Market Data: Digital Pulse */
+.header-pulse {
+    position: relative;
+    background-color: var(--bg-dark);
+    /* Grid Pattern */
+    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    overflow: hidden;
+}
+
+/* Scanning Line */
+.header-pulse::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(46, 181, 196, 0.1), transparent);
+    animation: scanLine 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    transform: skewX(-20deg);
+    pointer-events: none;
+}
+
+@keyframes scanLine {
+    0% {
+        left: -100%;
+    }
+
+    50%,
+    100% {
+        left: 200%;
+    }
+}
+
+/* 2. About Us: Aurora Gradient */
+.header-aurora {
+    position: relative;
+    background: linear-gradient(-45deg, #020a1c, #0a1f3d, #0f2d4a, #020a1c);
+    background-size: 400% 400%;
+    animation: auroraFlow 15s ease infinite;
+    overflow: hidden;
+}
+
+/* Glowing Orbs for Aurora Effect */
+.header-aurora::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -20%;
+    width: 80%;
+    height: 150%;
+    background: radial-gradient(circle, rgba(46, 181, 196, 0.15), transparent 70%);
+    animation: floatingOrb 10s ease-in-out infinite alternate;
+}
+
+@keyframes auroraFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes floatingOrb {
+    0% {
+        transform: translate(0, 0);
+    }
+
+    100% {
+        transform: translate(30px, 50px);
+    }
+}
+
+/* Text Reveal Animation */
+.animate-reveal {
+    animation: fadeInUp 1s ease-out forwards;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.delay-1 {
+    animation-delay: 0.2s;
+}
+
+.delay-2 {
+    animation-delay: 0.4s;
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* --- Header Animations --- */
+
+/* Market Data: Data Stream */
+.market-page-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.market-bg-stream {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+        linear-gradient(rgba(14, 21, 37, 0.9), rgba(2, 10, 28, 1)),
+        repeating-linear-gradient(0deg, transparent 0, transparent 1px, rgba(46, 181, 196, 0.1) 1px, rgba(46, 181, 196, 0.1) 2px);
+    background-size: 100% 20px;
+    animation: streamScroll 20s linear infinite;
+    z-index: -1;
+}
+
+@keyframes streamScroll {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 0 1000px;
+    }
+}
+
+/* About Us: Network Mesh Container */
+.about-hero {
+    position: relative;
+    overflow: hidden;
+}
+
+.network-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* Ensure content stays on top */
+.about-hero .container,
+.market-page-container .container {
+    position: relative;
+    z-index: 1;
 }

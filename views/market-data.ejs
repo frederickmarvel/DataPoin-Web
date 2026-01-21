@@ -117,11 +117,12 @@
 <body>
 
     <!-- Header -->
-    <!-- Header -->
     <%- include('partials/navbar') %>
 
         <!-- Market Data Content -->
         <section class="market-page-container">
+            <canvas id="binary-canvas"
+                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.15; pointer-events: none;"></canvas>
             <div class="container">
                 <div class="page-header">
                     <h1>Full <span class="highlight">Instrument Catalog</span></h1>
@@ -155,7 +156,7 @@
                                 <th>Change %</th>
                             </tr>
                         </thead>
-                        <tbody id="market-data-body">
+                        <tbody id="full-catalog-body">
                             <!-- Content injected by JS -->
                         </tbody>
                     </table>
@@ -170,12 +171,12 @@
 
 
             <script>
-                const API_URL = '/api/market-data'; // Use relative path to avoid CORS/port issues if deployed
+                const MARKET_API_URL = '/api/market-data'; // Renamed to avoid conflict with main.js
                 let categorizedData = {};
 
                 // Render Table Function
                 function renderTable(data) {
-                    const body = document.getElementById('market-data-body');
+                    const body = document.getElementById('full-catalog-body');
                     body.innerHTML = '';
 
                     if (!data || data.length === 0) {
@@ -187,11 +188,11 @@
                         const row = document.createElement('tr');
                         const changeClass = item.change >= 0 ? 'up' : 'down';
                         row.innerHTML = `
-                    <td class="symbol-cell">${item.symbol}</td>
-                    <td class="${changeClass}">${item.bid.toLocaleString()}</td>
-                    <td class="${changeClass}">${item.ask.toLocaleString()}</td>
-                    <td class="${changeClass}">${item.change > 0 ? '+' : ''}${item.change.toFixed(4)}</td>
-                    <td class="${changeClass}">${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%</td>
+                    <td class="symbol-cell" data-label="Symbol">${item.symbol}</td>
+                    <td class="${changeClass}" data-label="Bid">${item.bid.toLocaleString()}</td>
+                    <td class="${changeClass}" data-label="Ask">${item.ask.toLocaleString()}</td>
+                    <td class="${changeClass}" data-label="Change">${item.change > 0 ? '+' : ''}${item.change.toFixed(4)}</td>
+                    <td class="${changeClass}" data-label="Change %">${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%</td>
                 `;
                         body.appendChild(row);
                     });
@@ -223,7 +224,7 @@
                 }
 
                 document.addEventListener('DOMContentLoaded', async () => {
-                    const body = document.getElementById('market-data-body');
+                    const body = document.getElementById('full-catalog-body');
                     body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading full catalog...</td></tr>';
 
                     const categories = ['forex', 'metals', 'indices', 'shares', 'commodities', 'crypto'];
@@ -231,7 +232,7 @@
                     // Fetch all categories
                     for (const cat of categories) {
                         try {
-                            const res = await fetch(`${API_URL}/${cat}`);
+                            const res = await fetch(`${MARKET_API_URL}/${cat}`);
                             if (!res.ok) throw new Error(`Status ${res.status}`);
                             const data = await res.json();
                             categorizedData[cat] = data;
