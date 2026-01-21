@@ -11,7 +11,7 @@ app.use(cors());
 app.use(bodyParser.json());
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
-app.use(express.static(path.join(__dirname, '.'))); // Serve static files from root
+app.use(express.static(path.join(__dirname, 'public'))); // Serve static files from public directory
 
 // Page Routes
 app.get('/', (req, res) => {
