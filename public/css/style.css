@@ -203,11 +203,7 @@ h2 {
     overflow: hidden;
 }
 
-.hero-section .container {
-    max-width: 100%;
-    padding: 0 5%;
-    /* Dynamic padding based on width */
-}
+
 
 /* Glow Effect */
 .hero-section::before {
@@ -465,6 +461,12 @@ footer {
 @media (max-width: 768px) {
     h1 {
         font-size: 2.5rem;
+    }
+
+    /* Force full width for all containers on mobile */
+    .container {
+        max-width: 100%;
+        padding: 0 20px;
     }
 
     .hero-content {
