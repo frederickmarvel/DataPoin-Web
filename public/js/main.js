@@ -1,6 +1,37 @@
 const API_URL = '/api/market-data';
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Mobile Menu Logic
+    const menuBtn = document.querySelector('.mobile-menu-btn');
+    const mainNav = document.querySelector('.main-nav');
+    const mobileAction = document.querySelector('.mobile-action');
+
+    if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('open');
+            mainNav.classList.toggle('active');
+
+            // Toggle visibility of mobile action button
+            if (mobileAction) {
+                if (mainNav.classList.contains('active')) {
+                    mobileAction.style.display = 'block';
+                } else {
+                    mobileAction.style.display = 'none';
+                }
+            }
+        });
+
+        // Close menu when clicking a link
+        const navLinks = mainNav.querySelectorAll('a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                menuBtn.classList.remove('open');
+                mainNav.classList.remove('active');
+                if (mobileAction) mobileAction.style.display = 'none';
+            });
+        });
+    }
+
     const tableBody = document.getElementById('market-data-body');
     const tabBtns = document.querySelectorAll('.tab-btn');
     let currentCategory = 'forex';
@@ -64,4 +95,68 @@ document.addEventListener('DOMContentLoaded', () => {
     updateInterval = setInterval(() => {
         fetchDataAndRender(currentCategory);
     }, 3000);
+
+    // Dynamic Hero Background
+    initHeroBackground();
 });
+
+function initHeroBackground() {
+    const heroVisual = document.querySelector('.hero-visual .visual-placeholder');
+    if (!heroVisual) return;
+
+    // Create container for arrows if it doesn't exist
+    let arrowContainer = document.querySelector('.arrow-container');
+    if (!arrowContainer) {
+        arrowContainer = document.createElement('div');
+        arrowContainer.className = 'arrow-container';
+        arrowContainer.style.position = 'absolute';
+        arrowContainer.style.top = '0';
+        arrowContainer.style.left = '0';
+        arrowContainer.style.width = '100%';
+        arrowContainer.style.height = '100%';
+        arrowContainer.style.pointerEvents = 'none';
+        arrowContainer.style.zIndex = '0';
+        heroVisual.insertBefore(arrowContainer, heroVisual.firstChild);
+    }
+
+    const symbols = ['↑', '↓', '▲', '▼'];
+
+    function createArrow() {
+        const arrow = document.createElement('div');
+        const isUp = Math.random() > 0.5;
+
+        arrow.className = `floating-arrow ${isUp ? 'up' : 'down'}`;
+        arrow.textContent = isUp ? '▲' : '▼'; // Use triangle symbols for cleaner look
+
+        // Random Position
+        const left = Math.random() * 100; // 0 to 100%
+        arrow.style.left = `${left}%`;
+
+        // Random Start Offset
+        const topOffset = Math.random() * 50;
+        arrow.style.top = `${50 + (isUp ? 20 : -20)}%`; // Start near middle
+
+        // Random Size
+        const size = 0.8 + Math.random() * 1.5;
+        arrow.style.fontSize = `${size}rem`;
+
+        // Random Duration
+        const duration = 3 + Math.random() * 4; // 3 to 7 seconds
+        arrow.style.animationDuration = `${duration}s`;
+
+        arrowContainer.appendChild(arrow);
+
+        // Cleanup
+        setTimeout(() => {
+            arrow.remove();
+        }, duration * 1000);
+    }
+
+    // Generate arrows periodically
+    setInterval(createArrow, 800); // New arrow every 800ms
+
+    // Create a few initial arrows
+    for (let i = 0; i < 5; i++) {
+        setTimeout(createArrow, i * 200);
+    }
+}

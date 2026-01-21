@@ -1,12 +1,19 @@
 <header class="site-header">
     <div class="container">
         <div class="logo">Data<span>Poin</span></div>
+        <button class="mobile-menu-btn" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
         <nav class="main-nav">
             <ul>
                 <li><a href="/" class="<%= path === '/' ? 'active' : '' %>">Home</a></li>
                 <li><a href="/market-data" class="<%= path === '/market-data' ? 'active' : '' %>">Market Data</a></li>
                 <li><a href="/about" class="<%= path === '/about' ? 'active' : '' %>">About Us</a></li>
                 <li><a href="/contact" class="<%= path === '/contact' ? 'active' : '' %>">Contact Us</a></li>
+                <li class="mobile-action" style="display: none; margin-top: 20px;"><a href="/contact"
+                        class="btn btn-primary">Get Access</a></li>
             </ul>
         </nav>
         <div class="header-actions">

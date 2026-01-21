@@ -146,6 +146,43 @@ h2 {
 .main-nav ul {
     display: flex;
     gap: 40px;
+    margin: 0;
+    padding: 0;
+}
+
+/* Mobile Menu Button - Hidden on Desktop */
+.mobile-menu-btn {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 21px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+.mobile-menu-btn span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    background-color: var(--text-white);
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+/* Mobile Menu Open State Animation */
+.mobile-menu-btn.open span:nth-child(1) {
+    transform: translateY(9px) rotate(45deg);
+}
+
+.mobile-menu-btn.open span:nth-child(2) {
+    opacity: 0;
+}
+
+.mobile-menu-btn.open span:nth-child(3) {
+    transform: translateY(-9px) rotate(-45deg);
 }
 
 .main-nav a {
@@ -164,6 +201,12 @@ h2 {
     align-items: center;
     position: relative;
     overflow: hidden;
+}
+
+.hero-section .container {
+    max-width: 100%;
+    padding: 0 5%;
+    /* Dynamic padding based on width */
 }
 
 /* Glow Effect */
@@ -346,7 +389,9 @@ h2 {
 .table-container {
     background: rgba(14, 21, 37, 0.6);
     border-radius: 8px;
-    overflow: hidden;
+    border-radius: 8px;
+    overflow-x: auto;
+    /* Enable horizontal scroll on mobile */
     border: 1px solid var(--border-color);
 }
 
@@ -432,13 +477,89 @@ footer {
     }
 
     .hero-visual {
-        height: 300px;
+        height: 280px;
+        /* Reduced height for mobile */
+        margin-top: 40px;
     }
 
-    .main-nav,
+    /* Scale down floating cards on mobile */
+    .floating-card {
+        padding: 15px;
+        width: 160px;
+    }
+
+    .floating-card .symbol {
+        font-size: 1rem;
+    }
+
+    .floating-card .price {
+        font-size: 1.1rem;
+    }
+
+    /* Reposition cards for mobile */
+    .card-1 {
+        top: 20px;
+        right: 10px;
+        /* Closer to edge */
+    }
+
+    .card-2 {
+        bottom: 20px;
+        left: 10px;
+        /* Closer to edge */
+    }
+
+    /* If card-4 exists (from user snippet), position it safely or hide it */
+    .card-4 {
+        display: none;
+        /* Hide 3rd card on mobile to reduce clutter */
+    }
+
+    .mobile-menu-btn {
+        display: flex;
+    }
+
+    .main-nav {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: -100%;
+        /* Slide out by default */
+        width: 100%;
+        height: 100vh;
+        background: rgba(2, 10, 28, 0.98);
+        /* Almost opaque dark bg */
+        backdrop-filter: blur(10px);
+        padding-top: 100px;
+        transition: right 0.3s ease-in-out;
+        z-index: 1000;
+        text-align: center;
+    }
+
+    .main-nav.active {
+        right: 0;
+        /* Slide in */
+    }
+
+    .main-nav ul {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .main-nav a {
+        font-size: 1.5rem;
+        display: block;
+    }
+
+    /* Move Header Actions mainly access button to bottom of mobile menu */
     .header-actions {
         display: none;
-        /* Simplification for initial scaffold */
+        /* Hide default header button on mobile */
+    }
+
+    .main-nav .mobile-action {
+        display: inline-block;
+        margin-top: 30px;
     }
 
     .tabs-nav {
@@ -537,5 +658,73 @@ footer {
 @media (max-width: 768px) {
     .grid-2 {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Dynamic Background Arrows */
+.hero-visual {
+    position: relative;
+    overflow: hidden;
+    /* Ensure arrows stay inside */
+}
+
+.floating-arrow {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.1);
+    font-size: 1.5rem;
+    font-weight: bold;
+    user-select: none;
+    pointer-events: none;
+    z-index: 0;
+    /* Behind the cards */
+}
+
+.floating-arrow.up {
+    color: #00ff88;
+    /* Vivid Neon Green */
+    text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+    /* Glow effect */
+    animation: floatUp linear forwards;
+}
+
+.floating-arrow.down {
+    color: #ff3355;
+    /* Vivid Neon Red */
+    text-shadow: 0 0 10px rgba(255, 51, 85, 0.6);
+    /* Glow effect */
+    animation: floatDown linear forwards;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(100px) scale(0.8);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.8;
+        /* Higher opacity start */
+    }
+
+    100% {
+        transform: translateY(-200px) scale(1.2);
+        opacity: 0;
+    }
+}
+
+@keyframes floatDown {
+    0% {
+        transform: translateY(-100px) scale(0.8);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.8;
+        /* Higher opacity start */
+    }
+
+    100% {
+        transform: translateY(200px) scale(1.2);
+        opacity: 0;
     }
 }
