@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head', { title: 'Data Poin | Premium Market Feed' }) %>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <%- include('partials/navbar') %>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container hero-content">
+                <div class="hero-text">
+                    <h1>Premium Market Data for <span class="highlight">Forex, Metals & Commodities</span></h1>
+                    <p>Real-time, ultra-low latency price feeds for global financial markets.
+                        <strong>Contact us</strong> to integrate our institutional-grade data stream into your platform.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="/contact" class="btn btn-primary">Contact Us for Access</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <!-- Abstract visual or platform mockup will go here -->
+                    <div class="visual-placeholder">
+                        <div class="floating-card card-1">
+                            <div class="symbol">XAU/USD</div>
+                            <div class="price up">1,945.20</div>
+                        </div>
+                        <div class="floating-card card-2">
+                            <div class="symbol">EUR/USD</div>
+                            <div class="price down">1.0745</div>
+                        </div>
+                        <div class="floating-card card-4">
+                            <div class="symbol">BTC/USD</div>
+                            <div class="price up">65,400</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Data Section -->
+        <section class="market-data-section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Live Market Rates</h2>
+                    <div class="live-indicator"><span class="dot"></span> Live Feed</div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabs-nav">
+                    <button class="tab-btn active" data-tab="forex">Forex</button>
+                    <button class="tab-btn" data-tab="metals">Metals</button>
+                    <button class="tab-btn" data-tab="future">Future</button>
+                    <button class="tab-btn" data-tab="stocks">Stocks</button>
+                    <button class="tab-btn" data-tab="commodities">Local Commodities</button>
+                </div>
+
+                <!-- Table Container -->
+                <div class="table-container">
+                    <table class="market-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Bid</th>
+                                <th>Ask</th>
+                                <th>Change</th>
+                                <th>Change %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="market-data-body">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="disclaimer">
+                    *Prices are for indicative purposes only. Delay may apply.
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section class="mission-section">
+            <div class="container">
+                <div class="grid-2">
+                    <div class="mission-text">
+                        <h2>Why Choose <span class="highlight">Data Poin</span>?</h2>
+                        <p style="margin-bottom: 20px; color: var(--text-gray); line-height: 1.6;">
+                            We provide institutional-grade market data with ultra-low latency. Our mission is to
+                            democratize access to tier-1 liquidity feeds for platforms of all sizes.
+                        </p>
+                        <a href="/about" class="btn btn-outline">Learn More About Us</a>
+                    </div>
+                    <div class="mission-visual">
+                        <div class="value-card">
+                            <h3>Accuracy</h3>
+                            <p>Direct market access feeds with zero interpolation. What you see is the market price.</p>
+                        </div>
+                        <div class="value-card">
+                            <h3>Speed</h3>
+                            <p>Ultra-low latency infrastructure hosted in LD4/NY4 data centers.</p>
+                        </div>
+                        <div class="value-card">
+                            <h3>Integrity</h3>
+                            <p>Transparent pricing and historical data you can backtest against with confidence.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sister Company / Partner Section -->
+        <section class="partner-section">
+            <div class="container">
+                <div class="partner-content">
+                    <div class="partner-logo">
+                        <img src="https://static.dupoin.co.id/std/logo/brand-dark.svg?v=260112" alt="Dupoin Logo"
+                            style="height: 40px;">
+                    </div>
+                    <div class="partner-text">
+                        <h3>Powered by the <span class="highlight">Dupoin Ecosystem</span></h3>
+                        <p>
+                            Data Poin is the exclusive data aggregation partner of <strong>Dupoin</strong>, a global
+                            leader in financial markets.
+                            As a sister company, we leverage Dupoin's institutional-grade infrastructure and Tier-1
+                            liquidity connections
+                            to deliver ultra-low latency price feeds directly to your platform.
+                        </p>
+                        <a href="https://dupoin.co.id" target="_blank" class="btn btn-outline">Visit Dupoin</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+
+        <!-- Footer -->
+        <%- include('partials/footer') %>
+
+
+            <script src="js/main.js"></script>
+</body>
+
+</html>

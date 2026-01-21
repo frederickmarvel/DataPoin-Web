@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head', { title: 'All Market Data | Data Poin' }) %>
+        <link rel="stylesheet" href="css/style.css">
+        <style>
+            .market-page-container {
+                padding-top: 120px;
+                padding-bottom: 80px;
+            }
+
+            .page-header {
+                text-align: center;
+                margin-bottom: 40px;
+            }
+
+            .controls-bar {
+                background: rgba(14, 21, 37, 0.6);
+                backdrop-filter: blur(10px);
+                padding: 20px;
+                border-radius: 12px;
+                border: 1px solid var(--border-color);
+                margin-bottom: 30px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .filter-buttons {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .filter-btn {
+                background: transparent;
+                border: 1px solid var(--border-color);
+                color: var(--text-gray);
+                padding: 8px 16px;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                font-family: var(--font-main);
+            }
+
+            .filter-btn:hover,
+            .filter-btn.active {
+                background: rgba(0, 255, 233, 0.1);
+                border-color: var(--primary-cyan);
+                color: var(--primary-cyan);
+            }
+
+            .search-box {
+                position: relative;
+                flex-grow: 1;
+                max-width: 300px;
+            }
+
+            .search-input {
+                width: 100%;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid var(--border-color);
+                color: var(--text-white);
+                padding: 10px 15px;
+                border-radius: 4px;
+                font-family: var(--font-main);
+            }
+
+            .search-input:focus {
+                outline: none;
+                border-color: var(--primary-cyan);
+            }
+
+            .full-data-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .full-data-table th,
+            .full-data-table td {
+                text-align: left;
+                padding: 15px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            }
+
+            .full-data-table th {
+                color: var(--text-gray);
+                font-weight: 500;
+                font-size: 0.9rem;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .full-data-table td {
+                color: var(--text-white);
+            }
+
+            .symbol-cell {
+                font-weight: 600;
+                color: var(--primary-cyan);
+            }
+
+            /* Table Colors for Up/Down */
+            .up {
+                color: #00ffaa;
+            }
+
+            .down {
+                color: #ff3366;
+            }
+        </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <!-- Header -->
+    <%- include('partials/navbar') %>
+
+        <!-- Market Data Content -->
+        <section class="market-page-container">
+            <div class="container">
+                <div class="page-header">
+                    <h1>Full <span class="highlight">Instrument Catalog</span></h1>
+                    <p>Browse our complete list of tradeable assets. Institutional liquidity for every market.</p>
+                </div>
+
+                <div class="controls-bar">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="forex">Forex</button>
+                        <button class="filter-btn" data-filter="metals">Metals</button>
+                        <button class="filter-btn" data-filter="indices">Indices</button>
+                        <button class="filter-btn" data-filter="shares">Shares</button>
+                        <button class="filter-btn" data-filter="commodities">Commodities</button>
+                        <button class="filter-btn" data-filter="crypto">Crypto</button>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="Search symbol (e.g. Gold, AAPL)..."
+                            id="search-input">
+                    </div>
+                </div>
+
+                <div class="table-container header-glow" style="min-height: 500px;">
+                    <table class="full-data-table">
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Bid</th>
+                                <th>Ask</th>
+                                <th>Change</th>
+                                <th>Change %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="market-data-body">
+                            <!-- Content injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+
+        <!-- Footer -->
+        <%- include('partials/footer') %>
+
+
+            <script>
+                const API_URL = '/api/market-data'; // Use relative path to avoid CORS/port issues if deployed
+                let categorizedData = {};
+
+                // Render Table Function
+                function renderTable(data) {
+                    const body = document.getElementById('market-data-body');
+                    body.innerHTML = '';
+
+                    if (!data || data.length === 0) {
+                        body.innerHTML = '<tr><td colspan="5" style="text-align:center;">No instruments found.</td></tr>';
+                        return;
+                    }
+
+                    data.forEach(item => {
+                        const row = document.createElement('tr');
+                        const changeClass = item.change >= 0 ? 'up' : 'down';
+                        row.innerHTML = `
+                    <td class="symbol-cell">${item.symbol}</td>
+                    <td class="${changeClass}">${item.bid.toLocaleString()}</td>
+                    <td class="${changeClass}">${item.ask.toLocaleString()}</td>
+                    <td class="${changeClass}">${item.change > 0 ? '+' : ''}${item.change.toFixed(4)}</td>
+                    <td class="${changeClass}">${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%</td>
+                `;
+                        body.appendChild(row);
+                    });
+                }
+
+                // Unified Filter Function
+                function applyFilters() {
+                    const activeBtn = document.querySelector('.filter-btn.active');
+                    if (!activeBtn) return;
+
+                    const categoryMode = activeBtn.getAttribute('data-filter');
+                    const searchText = document.getElementById('search-input').value.toLowerCase();
+
+                    let dataset = [];
+
+                    if (categoryMode === 'all') {
+                        // Combine all unique values
+                        dataset = Object.values(categorizedData).flat();
+                    } else {
+                        dataset = categorizedData[categoryMode] || [];
+                    }
+
+                    // Apply Search
+                    if (searchText) {
+                        dataset = dataset.filter(item => item.symbol.toLowerCase().includes(searchText));
+                    }
+
+                    renderTable(dataset);
+                }
+
+                document.addEventListener('DOMContentLoaded', async () => {
+                    const body = document.getElementById('market-data-body');
+                    body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading full catalog...</td></tr>';
+
+                    const categories = ['forex', 'metals', 'indices', 'shares', 'commodities', 'crypto'];
+
+                    // Fetch all categories
+                    for (const cat of categories) {
+                        try {
+                            const res = await fetch(`${API_URL}/${cat}`);
+                            if (!res.ok) throw new Error(`Status ${res.status}`);
+                            const data = await res.json();
+                            categorizedData[cat] = data;
+                        } catch (e) {
+                            console.error(`Failed to load ${cat}`, e);
+                        }
+                    }
+
+                    // Initial Render
+                    applyFilters();
+
+                    // Event Listeners for Filter Buttons
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            // Update active state
+                            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            applyFilters();
+                        });
+                    });
+
+                    // Event Listener for Search Input
+                    document.getElementById('search-input').addEventListener('input', () => {
+                        applyFilters();
+                    });
+                });
+            </script>
+</body>
+
+</html>

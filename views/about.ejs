@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head', { title: 'About Us | Data Poin' }) %>
+
+</head>
+
+<body>
+
+    <!-- Header -->
+    <%- include('partials/navbar') %>
+
+        <!-- About Content -->
+        <section class="about-hero">
+            <div class="container">
+                <h1>Institutional Trust, <span class="highlight">Specialized Data</span></h1>
+                <p>We bridge the gap between institutional liquidity providers and modern trading platforms, delivering
+                    data
+                    you can build on.</p>
+            </div>
+        </section>
+
+        <section class="mission-section">
+            <div class="container">
+                <div class="grid-2">
+                    <div class="mission-text">
+                        <h2>Our Mission</h2>
+                        <p style="margin-bottom: 20px; color: var(--text-gray); line-height: 1.6;">
+                            At Data Poin, our mission is simple: <strong>democratize access to tier-1 market
+                                data.</strong>
+                        </p>
+                        <p style="color: var(--text-gray); line-height: 1.6;">
+                            Trading platforms today demand speed, accuracy, and reliability. We leverage our deep
+                            infrastructure connections to provide a data stream that is not just fast, but chemically
+                            pure—free from noise and artifacts.
+                        </p>
+                    </div>
+                    <div class="mission-visual">
+                        <div class="value-card">
+                            <h3>Accuracy</h3>
+                            <p>Direct market access feeds with zero interpolation. What you see is the market price.</p>
+                        </div>
+                        <div class="value-card">
+                            <h3>Speed</h3>
+                            <p>Ultra-low latency infrastructure hosted in LD4/NY4 data centers for millisecond
+                                precision.
+                            </p>
+                        </div>
+                        <div class="value-card">
+                            <h3>Integrity</h3>
+                            <p>Transparent pricing and historical data you can backtest against with confidence.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sister Company Section -->
+        <section class="partner-section" style="background: rgba(255,255,255,0.02);">
+            <div class="container">
+                <div class="partner-content">
+                    <div class="partner-logo">
+                        <img src="https://static.dupoin.co.id/std/logo/brand-dark.svg?v=260112" alt="Dupoin Logo"
+                            style="height: 50px;">
+                    </div>
+                    <div class="partner-text">
+                        <h3>A <span class="highlight">Dupoin</span> Company</h3>
+                        <p>
+                            Data Poin is the exclusive technology and data arm of <strong>Dupoin</strong>.
+                            While Dupoin leads the world in financial brokerage services, we focus entirely on the
+                            technology stack that powers it.
+                            <br><br>
+                            This partnership allows us to offer our clients the same institutional-grade infrastructure
+                            used
+                            by one of the world's leading brokers.
+                        </p>
+                        <a href="https://dupoin.com" target="_blank" class="btn btn-outline">Visit Dupoin.com</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <!-- Footer -->
+        <%- include('partials/footer') %>
+
+</body>
+
+</html>
