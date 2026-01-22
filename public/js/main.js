@@ -144,7 +144,7 @@ function initMatrixEffect() {
         // This prevents reset on mobile scroll (address bar toggle)
         if (width && Math.abs(width - newWidth) < 1) {
             canvas.height = newHeight;
-            canvas.style.height = `${rect.height}px`;
+            // Removed style.height assignment
             height = newHeight;
             ctx.scale(dpr, dpr); // Re-apply scale for new content
             return;
@@ -154,9 +154,7 @@ function initMatrixEffect() {
         canvas.width = newWidth;
         canvas.height = newHeight;
 
-        // Force CSS to match logic, preventing stretching
-        canvas.style.width = `${rect.width}px`;
-        canvas.style.height = `${rect.height}px`;
+        // Removed style.width/height assignment - relying on CSS
 
         width = canvas.width;
         height = canvas.height;
@@ -287,7 +285,8 @@ function initContactAnimation() {
 
     // Configuration
     const nodesCount = 40;
-    const connectionRadius = 200;
+    // Match connection behavior with about page network mesh
+    const connectionRadius = 160;
     const pulseSpeed = 2;
 
     let nodes = [];
@@ -300,7 +299,8 @@ function initContactAnimation() {
             this.y = Math.random() * height;
             this.vx = (Math.random() - 0.5) * 0.5; // Very slow drift
             this.vy = (Math.random() - 0.5) * 0.5;
-            this.size = Math.random() * 2 + 2;
+            // Match node size with about page network nodes (fixed radius)
+            this.size = 5;
         }
 
         update() {
@@ -315,13 +315,14 @@ function initContactAnimation() {
         draw() {
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fillStyle = '#2EB5C4';
+            // Match color with about page network nodes
+            ctx.fillStyle = '#00FAEA';
             ctx.fill();
 
             // Halo
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size * 4, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(46, 181, 196, 0.05)';
+            ctx.fillStyle = 'rgba(0, 250, 234, 0.05)';
             ctx.fill();
         }
     }
@@ -349,7 +350,7 @@ function initContactAnimation() {
             const cy = this.startNode.y + (this.endNode.y - this.startNode.y) * this.progress;
 
             ctx.beginPath();
-            ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
             ctx.fillStyle = '#FFFFFF';
             ctx.shadowBlur = 10;
             ctx.shadowColor = '#FFFFFF';
@@ -394,9 +395,11 @@ function initContactAnimation() {
             node.draw();
         });
 
-        // Draw Connections
-        ctx.strokeStyle = 'rgba(46, 181, 196, 0.1)';
+        // Draw Connections (match about page style)
+        ctx.strokeStyle = '#00FAEA';
         ctx.lineWidth = 1;
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = '#00FAEA';
 
         for (let i = 0; i < nodes.length; i++) {
             for (let j = i + 1; j < nodes.length; j++) {
@@ -407,6 +410,11 @@ function initContactAnimation() {
                 const dist = Math.sqrt(dx * dx + dy * dy);
 
                 if (dist < connectionRadius) {
+                    // Quadratic fade like about page
+                    const relDist = dist / connectionRadius;
+                    const alpha = Math.pow(1 - relDist, 2) * 0.8;
+                    ctx.globalAlpha = alpha;
+
                     ctx.beginPath();
                     ctx.moveTo(n1.x, n1.y);
                     ctx.lineTo(n2.x, n2.y);
@@ -419,6 +427,8 @@ function initContactAnimation() {
                 }
             }
         }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
 
         // Update & Draw Pulses
         pulses = pulses.filter(p => p.active);
