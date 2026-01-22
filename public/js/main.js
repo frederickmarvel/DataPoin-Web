@@ -106,38 +106,145 @@ document.addEventListener('DOMContentLoaded', () => {
     // Network Mesh for About Page
     initNetworkMesh();
 
-    // Binary Stream for Market Page
-    initBinaryStream();
+    // Matrix Rain for Market Page
+    initMatrixEffect();
 });
 
-function initBinaryStream() {
+function initMatrixEffect() {
     const canvas = document.getElementById('binary-canvas');
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
     let width, height;
 
-    // Matrix Rain Variables
-    const fontSize = 16;
-    let columns = 0;
-    let drops = []; // Array of drop Y positions
+    // Configuration
+    const config = {
+        color: '#00FAEA', // Bright vivid cyan
+        highlight: '#FFFFFF',
+        bgFade: 'rgba(2, 10, 28, 0.05)', // Slower fade for longer trails
+        fontSize: 16, // Slightly larger
+        speedFactor: 1.2, // Slightly faster
+        chars: '0123456789$£€%'
+    };
 
-    // Interaction Variables
     let mouse = { x: null, y: null };
-    let shockwaves = []; // Array to store click ripples
+    let drops = [];
 
-    // Track Mouse
+    function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect(); // Use parent to fill section
+
+        // Ensure accurate pixel mapping
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+
+        // Force CSS to match logic, preventing stretching
+        canvas.style.width = `${rect.width}px`;
+        canvas.style.height = `${rect.height}px`;
+
+        width = canvas.width;
+        height = canvas.height;
+
+        ctx.scale(dpr, dpr); // Handle high DPI
+
+        // Reset Logic
+        // Calculate number of columns based on unscaled width
+        const colCount = Math.floor(rect.width / config.fontSize);
+        drops = [];
+        for (let i = 0; i < colCount; i++) {
+            drops[i] = {
+                y: Math.random() * -100, // randomized start
+                speed: Math.random() * 0.5 + 0.8, // Faster min speed to keep it moving
+                char: '',
+                charChangeTimer: 0
+            };
+        }
+    }
+
+    function draw(time) {
+        // Fade effect - Slower fade for longer trails
+        ctx.fillStyle = config.bgFade;
+
+        const logicalWidth = width / (window.devicePixelRatio || 1);
+        const logicalHeight = height / (window.devicePixelRatio || 1);
+
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+
+        ctx.font = `bold ${config.fontSize}px "Courier New", monospace`;
+
+        for (let i = 0; i < drops.length; i++) {
+            const drop = drops[i];
+            const x = i * config.fontSize;
+            const y = drop.y;
+
+            // Character Logic
+            if (time - drop.charChangeTimer > 100) {
+                drop.char = config.chars.charAt(Math.floor(Math.random() * config.chars.length));
+                drop.charChangeTimer = time;
+            }
+
+            // Interaction
+            let finalX = x;
+            let finalY = y;
+            let isHovered = false;
+
+            if (mouse.x !== null) {
+                const dx = x - mouse.x;
+                const dy = y - mouse.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 120) {
+                    isHovered = true;
+                    const angle = Math.atan2(dy, dx);
+                    const force = (120 - dist) / 10;
+                    finalX += Math.cos(angle) * force * 5;
+                    finalY += Math.sin(angle) * force * 5;
+                }
+            }
+
+            // Styling
+            if (isHovered) {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#FFFFFF';
+            } else {
+                // Occasional highlighted drop
+                if (Math.random() > 0.95) {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#FFFFFF';
+                } else {
+                    ctx.fillStyle = config.color;
+                    ctx.shadowBlur = 5; // Constant glow
+                    ctx.shadowColor = config.color;
+                    ctx.globalAlpha = Math.max(0.4, drop.speed - 0.2);
+                }
+            }
+
+            ctx.fillText(drop.char, finalX, finalY);
+
+            // Reset context
+            ctx.shadowBlur = 0;
+            ctx.globalAlpha = 1;
+
+            // Move
+            drop.y += drop.speed * config.fontSize;
+
+            // Loop
+            if (drop.y * (window.devicePixelRatio || 1) > height && Math.random() > 0.98) {
+                drop.y = -config.fontSize; // Reset to top
+                drop.speed = Math.random() * 0.5 + 0.8;
+            }
+        }
+
+        requestAnimationFrame((t) => draw(t));
+    }
+
+    // Input Handling
     window.addEventListener('mousemove', (e) => {
         const rect = canvas.getBoundingClientRect();
         mouse.x = e.clientX - rect.left;
         mouse.y = e.clientY - rect.top;
-    });
-
-    // Touch Support
-    window.addEventListener('touchmove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        mouse.x = e.touches[0].clientX - rect.left;
-        mouse.y = e.touches[0].clientY - rect.top;
     });
 
     canvas.addEventListener('mouseleave', () => {
@@ -145,140 +252,9 @@ function initBinaryStream() {
         mouse.y = null;
     });
 
-    // Click/Tap Shockwave
-    window.addEventListener('click', (e) => {
-        // Only trigger if we are on the page with this canvas
-        if (document.contains(canvas)) {
-            const rect = canvas.getBoundingClientRect();
-            // Start shockwave with significant visual presence
-            shockwaves.push({
-                x: e.clientX - rect.left,
-                y: e.clientY - rect.top,
-                radius: 0,
-                maxRadius: Math.max(width, height) * 1.5,
-                active: true
-            });
-        }
-    });
-
-    function resize() {
-        // Handle High-DPI displays
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.parentElement.getBoundingClientRect();
-
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-
-        width = canvas.width;
-        height = canvas.height;
-
-        // Reset text flow
-        columns = Math.floor(width / (fontSize * dpr));
-        drops = [];
-        for (let i = 0; i < columns; i++) {
-            drops[i] = Math.random() * -100;
-        }
-    }
-
-    function draw() {
-        const dpr = window.devicePixelRatio || 1;
-        const scaledFontSize = fontSize * dpr;
-
-        // Trail effect
-        ctx.fillStyle = 'rgba(2, 10, 28, 0.1)';
-        ctx.fillRect(0, 0, width, height);
-
-        // Better Font - Courier New is wider, fixing the 'stretched' look. 
-        // We match font size to slot size (16px) to reduce vertical gaps.
-        ctx.font = `bold ${scaledFontSize}px "Courier New", "Courier", monospace`;
-
-        for (let i = 0; i < drops.length; i++) {
-            let text = Math.random() > 0.5 ? '1' : '0';
-            const x = i * scaledFontSize;
-            const y = drops[i] * scaledFontSize;
-
-            // Interaction
-            let isHovered = false;
-            if (mouse.x != null) {
-                // Adjust mouse to scaled coordinates
-                const mx = mouse.x * dpr;
-                const my = mouse.y * dpr;
-                const dx = x - mx;
-                const dy = y - my;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-
-                // Increased visual radius
-                if (dist < (150 * dpr)) {
-                    isHovered = true;
-                    // Scramble
-                    text = String.fromCharCode(0x30A0 + Math.random() * 96);
-                }
-            }
-
-            // Shockwave
-            let inShockwave = false;
-            shockwaves.forEach(wave => {
-                if (!wave.active) return;
-
-                const wx = wave.x * dpr;
-                const wy = wave.y * dpr;
-                const wradius = wave.radius * dpr;
-
-                const dx = x - wx;
-                const dy = y - wy;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-
-                // Thicker Ring
-                if (Math.abs(dist - wradius) < (50 * dpr)) {
-                    inShockwave = true;
-                }
-            });
-
-            // Styling
-            if (isHovered) {
-                ctx.fillStyle = '#00FFFF'; // CYAN
-                ctx.shadowBlur = 15 * dpr;
-                ctx.shadowColor = '#00FFFF';
-            } else if (inShockwave) {
-                ctx.fillStyle = '#FFFFFF'; // WHITE
-                ctx.shadowBlur = 20 * dpr;
-                ctx.shadowColor = '#FFFFFF';
-            } else {
-                ctx.fillStyle = '#00ffaa'; // NEON GREEN
-                ctx.shadowBlur = 0;
-            }
-
-            // Opacity
-            if (!isHovered && !inShockwave) {
-                ctx.globalAlpha = Math.random() * 0.5 + 0.5;
-            } else {
-                ctx.globalAlpha = 1.0;
-            }
-
-            ctx.fillText(text, x, y);
-            ctx.shadowBlur = 0;
-
-            if (y > height && Math.random() > 0.975) {
-                drops[i] = 0;
-            }
-            drops[i]++;
-        }
-
-        // Update Shockwaves
-        shockwaves.forEach(wave => {
-            wave.radius += 25; // Very fast expansion
-            if ((wave.radius * dpr) > wave.maxRadius) {
-                wave.active = false;
-            }
-        });
-        shockwaves = shockwaves.filter(w => w.active);
-
-        requestAnimationFrame(draw);
-    }
-
     window.addEventListener('resize', resize);
     resize();
-    draw();
+    requestAnimationFrame((t) => draw(t));
 }
 
 function initNetworkMesh() {
