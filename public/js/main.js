@@ -108,6 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Matrix Rain for Market Page
     initMatrixEffect();
+
+    // Contact Page Animation
+    initContactAnimation();
 });
 
 function initMatrixEffect() {
@@ -205,18 +208,23 @@ function initMatrixEffect() {
             // Styling
             if (isHovered) {
                 ctx.fillStyle = '#FFFFFF';
+                // Strong white glow
                 ctx.shadowBlur = 15;
                 ctx.shadowColor = '#FFFFFF';
+                ctx.globalAlpha = 1;
             } else {
                 // Occasional highlighted drop
                 if (Math.random() > 0.95) {
                     ctx.fillStyle = '#FFFFFF';
                     ctx.shadowBlur = 10;
                     ctx.shadowColor = '#FFFFFF';
+                    ctx.globalAlpha = 1;
                 } else {
                     ctx.fillStyle = config.color;
-                    ctx.shadowBlur = 5; // Constant glow
+                    // Constant vivid glow
+                    ctx.shadowBlur = 5;
                     ctx.shadowColor = config.color;
+                    // Base opacity higher for vividness
                     ctx.globalAlpha = Math.max(0.4, drop.speed - 0.2);
                 }
             }
@@ -257,158 +265,137 @@ function initMatrixEffect() {
     requestAnimationFrame((t) => draw(t));
 }
 
-function initNetworkMesh() {
-    const canvas = document.getElementById('network-canvas');
+function initContactAnimation() {
+    const canvas = document.getElementById('contact-canvas');
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
     let width, height;
-    let particles = [];
-    const particleCount = 100; // Vivid density
-    const connectionDistance = 180;
 
-    // Mouse Interaction
-    let mouse = { x: null, y: null };
+    // Configuration
+    const nodesCount = 40;
+    const connectionRadius = 200;
+    const pulseSpeed = 2;
 
-    // Track Mouse/Touch
-    window.addEventListener('mousemove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
-    });
+    let nodes = [];
+    let pulses = [];
 
-    window.addEventListener('touchmove', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        mouse.x = e.touches[0].clientX - rect.left;
-        mouse.y = e.touches[0].clientY - rect.top;
-    });
+    // Node Class
+    class Node {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.5; // Very slow drift
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.size = Math.random() * 2 + 2;
+        }
 
-    // Clear mouse on leave
-    canvas.addEventListener('mouseleave', () => {
-        mouse.x = null;
-        mouse.y = null;
-    });
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
 
-    // Click Explosion
-    function explode(x, y) {
-        particles.forEach(p => {
-            const dx = p.x - x;
-            const dy = p.y - y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 250) {
-                const force = (250 - dist) / 250;
-                const angle = Math.atan2(dy, dx);
-                // Pull IN (Attraction)
-                p.vx -= Math.cos(angle) * force * 15; // Negative to pull
-                p.vy -= Math.sin(angle) * force * 15;
-            }
-        });
+            // Bounce
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = '#2EB5C4';
+            ctx.fill();
+
+            // Halo
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size * 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(46, 181, 196, 0.05)';
+            ctx.fill();
+        }
     }
 
-    window.addEventListener('mousedown', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        // Trigger everywhere
-        explode(e.clientX - rect.left, e.clientY - rect.top);
-    });
+    // Pulse (Packet) Class
+    class Pulse {
+        constructor(startNode, endNode) {
+            this.startNode = startNode;
+            this.endNode = endNode;
+            this.progress = 0; // 0 to 1
+            this.speed = 0.02 + Math.random() * 0.02;
+            this.active = true;
+        }
 
-    window.addEventListener('touchstart', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        // Trigger everywhere
-        explode(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
-    });
+        update() {
+            this.progress += this.speed;
+            if (this.progress >= 1) {
+                this.active = false;
+            }
+        }
+
+        draw() {
+            // Lerp current position
+            const cx = this.startNode.x + (this.endNode.x - this.startNode.x) * this.progress;
+            const cy = this.startNode.y + (this.endNode.y - this.startNode.y) * this.progress;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#FFFFFF';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
 
     function resize() {
         width = canvas.width = canvas.offsetWidth;
         height = canvas.height = canvas.offsetHeight;
-        createParticles();
-    }
 
-    function createParticles() {
-        particles = [];
-        for (let i = 0; i < particleCount; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 1.5,
-                vy: (Math.random() - 0.5) * 1.5,
-                size: Math.random() * 3 + 1
-            });
+        nodes = [];
+        for (let i = 0; i < nodesCount; i++) {
+            nodes.push(new Node());
         }
     }
 
     function draw() {
         ctx.clearRect(0, 0, width, height);
 
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
+        // Update & Draw Nodes
+        nodes.forEach(node => {
+            node.update();
+            node.draw();
+        });
 
-            // Apply Friction (slow down after explosion)
-            p.vx *= 0.96;
-            p.vy *= 0.96;
+        // Draw Connections
+        ctx.strokeStyle = 'rgba(46, 181, 196, 0.1)';
+        ctx.lineWidth = 1;
 
-            // Maintain minimum movement
-            if (Math.abs(p.vx) < 0.5) p.vx += (Math.random() - 0.5) * 0.1;
-            if (Math.abs(p.vy) < 0.5) p.vy += (Math.random() - 0.5) * 0.1;
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const n1 = nodes[i];
+                const n2 = nodes[j];
+                const dx = n1.x - n2.x;
+                const dy = n1.y - n2.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
 
-            // Limit speed
-            const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-            if (speed > 4) {
-                p.vx = (p.vx / speed) * 4;
-                p.vy = (p.vy / speed) * 4;
-            }
-
-            // Move
-            p.x += p.vx;
-            p.y += p.vy;
-
-            // Bounce off edges
-            if (p.x < 0 || p.x > width) p.vx *= -1;
-            if (p.y < 0 || p.y > height) p.vy *= -1;
-
-            // Interaction: Connect to Mouse
-            if (mouse.x != null) {
-                const dx = p.x - mouse.x;
-                const dy = p.y - mouse.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                if (distance < connectionDistance + 50) {
+                if (dist < connectionRadius) {
                     ctx.beginPath();
-                    ctx.strokeStyle = `rgba(0, 255, 204, ${0.8 * (1 - distance / (connectionDistance + 50))})`;
-                    ctx.lineWidth = 2;
-                    ctx.moveTo(p.x, p.y);
-                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.moveTo(n1.x, n1.y);
+                    ctx.lineTo(n2.x, n2.y);
                     ctx.stroke();
 
-                    // Repel from mouse (Push away) - Only when closer
-                    if (distance < 120) {
-                        p.vx += dx * 0.0005;
-                        p.vy += dy * 0.0005;
+                    // Randomly spawn pulse if connected
+                    if (Math.random() > 0.997) {
+                        pulses.push(new Pulse(n1, n2));
                     }
                 }
             }
-
-            // Draw Dot
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(0, 255, 204, 0.9)';
-            ctx.fill();
-
-            // Connect Particles
-            for (let j = i + 1; j < particles.length; j++) {
-                const p2 = particles[j];
-                const dx = p.x - p2.x;
-                const dy = p.y - p2.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < connectionDistance) {
-                    ctx.beginPath();
-                    ctx.strokeStyle = `rgba(0, 255, 204, ${0.4 * (1 - distance / connectionDistance)})`;
-                    ctx.lineWidth = 1.5;
-                    ctx.moveTo(p.x, p.y);
-                    ctx.lineTo(p2.x, p2.y);
-                    ctx.stroke();
-                }
-            }
         }
+
+        // Update & Draw Pulses
+        pulses = pulses.filter(p => p.active);
+        pulses.forEach(p => {
+            p.update();
+            p.draw();
+        });
 
         requestAnimationFrame(draw);
     }
@@ -416,6 +403,216 @@ function initNetworkMesh() {
     window.addEventListener('resize', resize);
     resize();
     draw();
+}
+
+function initNetworkMesh() {
+    const canvas = document.getElementById('network-canvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    // Configuration
+    const config = {
+        particleCount: 120, // Number of nodes
+        connectionDistance: 160, // Max distance to draw lines
+        homeSpring: 0.002, // LOW strength to allow wandering (Brownian)
+        damping: 0.95,     // Less friction to allow drifting
+        repelRadius: 100, // Distance of mouse influence
+        repelForce: 2,    // Strength of mouse push
+        rippleForce: 15,  // Strength of click ripple
+        rippleRadius: 250, // Radius of click ripple
+        brownianSpeed: 0.1 // Strength of random movement
+    };
+
+    let particles = [];
+    let mouse = { x: null, y: null };
+    let ripples = []; // Store active ripples
+
+    class Particle {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            // No home position - free floating
+
+            // Initialize with small random velocity for Brownian feel
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            // Random slight offset for organic feel
+            this.phase = Math.random() * Math.PI * 2;
+        }
+
+        update() {
+            // 1. Brownian Motion (Random wandering force)
+            this.vx += (Math.random() - 0.5) * config.brownianSpeed;
+            this.vy += (Math.random() - 0.5) * config.brownianSpeed;
+
+            // 3. Mouse Repel (Glide effect)
+            if (mouse.x != null) {
+                const mx = this.x - mouse.x;
+                const my = this.y - mouse.y;
+                const dist = Math.sqrt(mx * mx + my * my);
+
+                if (dist < config.repelRadius) {
+                    const force = (config.repelRadius - dist) / config.repelRadius;
+                    const angle = Math.atan2(my, mx);
+                    this.vx += Math.cos(angle) * force * config.repelForce;
+                    this.vy += Math.sin(angle) * force * config.repelForce;
+                }
+            }
+
+            // 3. Ripple (Click effect)
+            ripples.forEach(ripple => {
+                const rx = this.x - ripple.x;
+                const ry = this.y - ripple.y;
+                const dist = Math.sqrt(rx * rx + ry * ry);
+
+                if (dist < config.rippleRadius) {
+                    // Create a wave shape: push out then pull in
+                    // distance from ripple center relative to radius (0 to 1)
+                    const relDist = dist / config.rippleRadius;
+
+                    // Wave function: peak at roughly 10-20% of radius (expanding), decaying
+                    const influence = Math.pow(1 - relDist, 2) * ripple.strength;
+
+                    const angle = Math.atan2(ry, rx);
+                    this.vx += Math.cos(angle) * influence;
+                    this.vy += Math.sin(angle) * influence;
+                }
+            });
+
+            // 4. Damping
+            this.vx *= config.damping;
+            this.vy *= config.damping;
+
+            // 5. Update Position
+            this.x += this.vx;
+            this.y += this.vy;
+
+            // 6. Boundary Check (Bounce off edges)
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+            // Removed old Idle Organic Motion as it is now redundant
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#00FAEA'; // Brighter Vivid Cyan
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#00FAEA';
+            ctx.fill();
+            ctx.shadowBlur = 0; // Reset for other elements
+        }
+    }
+
+    function resize() {
+        // Use offsetWidth/Height for accurate element size or parent
+        // If canvas is absolute 100%, parentNode is better or canvas itself if sized by CSS
+        const rect = canvas.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+
+        // Handle High DPI
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        // visual size is handled by CSS (width: 100%; height: 100%)
+
+        ctx.scale(dpr, dpr);
+
+        initParticles();
+    }
+
+    function initParticles() {
+        particles = [];
+        // Create a semi-random distribution
+        for (let i = 0; i < config.particleCount; i++) {
+            const x = Math.random() * width;
+            const y = Math.random() * height;
+            particles.push(new Particle(x, y));
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Update Ripples
+        ripples.forEach((r, index) => {
+            r.strength *= 0.9; // Decay ripple strength
+            if (r.strength < 0.1) ripples.splice(index, 1);
+        });
+
+        // Update and Draw Particles
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+
+        // Draw Connections
+        ctx.strokeStyle = '#00FAEA';
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = '#00FAEA';
+
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < config.connectionDistance) {
+                    // Natural fade: Opacity drops faster with distance (Quadratic fade)
+                    const relDist = dist / config.connectionDistance;
+                    const alpha = Math.pow(1 - relDist, 2); // Squared for smoother/faster fade off
+
+                    ctx.globalAlpha = alpha * 0.8; // Higher base opacity for vividness
+                    ctx.beginPath();
+                    ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        requestAnimationFrame(animate);
+    }
+
+    // Interactions
+    // Interactions
+    window.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        // Calculate mouse position relative to canvas
+        // Only update if mouse is essentially over the visual area (optional, but good for performance)
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+    });
+
+    window.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        // Add a new ripple
+        ripples.push({
+            x: clickX,
+            y: clickY,
+            strength: config.rippleForce
+        });
+    });
+
+    // Clear mouse influence when it leaves the window
+    window.addEventListener('mouseout', (e) => {
+        if (e.toElement === null && e.relatedTarget === null) {
+            mouse.x = null;
+            mouse.y = null;
+        }
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+    animate();
 }
 
 function initHeroBackground() {
