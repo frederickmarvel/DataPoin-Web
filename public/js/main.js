@@ -359,18 +359,26 @@ function initContactAnimation() {
     }
 
     function resize() {
-        const newWidth = canvas.offsetWidth;
-        const newHeight = canvas.offsetHeight;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
 
-        // If width hasn't changed, only update height
-        if (width && Math.abs(width - newWidth) < 1) {
-            height = canvas.height = newHeight;
+        const newWidth = rect.width * dpr;
+        const newHeight = rect.height * dpr;
+
+        // Mobile Scroll Check
+        if (width && Math.abs(width - newWidth) < 5) {
+            canvas.height = newHeight;
+            height = newHeight;
             return;
         }
 
-        width = canvas.width = newWidth;
-        height = canvas.height = newHeight;
+        canvas.width = newWidth;
+        canvas.height = newHeight;
 
+        width = newWidth;
+        height = newHeight;
+
+        // Only reset nodes on width change (layout change)
         nodes = [];
         for (let i = 0; i < nodesCount; i++) {
             nodes.push(new Node());
@@ -529,8 +537,6 @@ function initNetworkMesh() {
     }
 
     function resize() {
-        // Use offsetWidth/Height for accurate element size or parent
-        // If canvas is absolute 100%, parentNode is better or canvas itself if sized by CSS
         const rect = canvas.getBoundingClientRect();
 
         // Handle High DPI
@@ -538,10 +544,14 @@ function initNetworkMesh() {
         const newWidth = rect.width;
         const newHeight = rect.height;
 
-        // If width hasn't changed significantly, only update height and ctx scale
+        // Convert to physical pixels for buffer
+        const newCanvasWidth = newWidth * dpr;
+        const newCanvasHeight = newHeight * dpr;
+
+        // Mobile Scroll Check
         if (width && Math.abs(width - newWidth) < 1) {
             height = newHeight;
-            canvas.height = height * dpr;
+            canvas.height = newCanvasHeight;
             ctx.scale(dpr, dpr);
             return; // Skip re-initialization
         }
@@ -549,9 +559,8 @@ function initNetworkMesh() {
         width = newWidth;
         height = newHeight;
 
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        // visual size is handled by CSS (width: 100%; height: 100%)
+        canvas.width = newCanvasWidth;
+        canvas.height = newCanvasHeight;
 
         ctx.scale(dpr, dpr);
 
