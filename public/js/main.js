@@ -137,9 +137,22 @@ function initMatrixEffect() {
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.parentElement.getBoundingClientRect(); // Use parent to fill section
 
+        const newWidth = rect.width * dpr;
+        const newHeight = rect.height * dpr;
+
+        // If width hasn't changed (allow small float tolerance), just update height and return
+        // This prevents reset on mobile scroll (address bar toggle)
+        if (width && Math.abs(width - newWidth) < 1) {
+            canvas.height = newHeight;
+            canvas.style.height = `${rect.height}px`;
+            height = newHeight;
+            ctx.scale(dpr, dpr); // Re-apply scale for new content
+            return;
+        }
+
         // Ensure accurate pixel mapping
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
+        canvas.width = newWidth;
+        canvas.height = newHeight;
 
         // Force CSS to match logic, preventing stretching
         canvas.style.width = `${rect.width}px`;
@@ -346,8 +359,17 @@ function initContactAnimation() {
     }
 
     function resize() {
-        width = canvas.width = canvas.offsetWidth;
-        height = canvas.height = canvas.offsetHeight;
+        const newWidth = canvas.offsetWidth;
+        const newHeight = canvas.offsetHeight;
+
+        // If width hasn't changed, only update height
+        if (width && Math.abs(width - newWidth) < 1) {
+            height = canvas.height = newHeight;
+            return;
+        }
+
+        width = canvas.width = newWidth;
+        height = canvas.height = newHeight;
 
         nodes = [];
         for (let i = 0; i < nodesCount; i++) {
@@ -510,11 +532,23 @@ function initNetworkMesh() {
         // Use offsetWidth/Height for accurate element size or parent
         // If canvas is absolute 100%, parentNode is better or canvas itself if sized by CSS
         const rect = canvas.getBoundingClientRect();
-        width = rect.width;
-        height = rect.height;
 
         // Handle High DPI
         const dpr = window.devicePixelRatio || 1;
+        const newWidth = rect.width;
+        const newHeight = rect.height;
+
+        // If width hasn't changed significantly, only update height and ctx scale
+        if (width && Math.abs(width - newWidth) < 1) {
+            height = newHeight;
+            canvas.height = height * dpr;
+            ctx.scale(dpr, dpr);
+            return; // Skip re-initialization
+        }
+
+        width = newWidth;
+        height = newHeight;
+
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         // visual size is handled by CSS (width: 100%; height: 100%)
