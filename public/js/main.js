@@ -119,56 +119,63 @@ function initMatrixEffect() {
 
     const ctx = canvas.getContext('2d');
     let width, height;
+    let charWidth, charHeight;
 
     // Configuration
     const config = {
-        color: '#00FAEA', // Bright vivid cyan
+        color: '#00FAEA',
         highlight: '#FFFFFF',
-        bgFade: 'rgba(2, 10, 28, 0.05)', // Slower fade for longer trails
-        fontSize: 16, // Slightly larger
-        speedFactor: 1.2, // Slightly faster
-        chars: '0123456789$£€%'
+        bgFade: 'rgba(2, 10, 28, 0.05)',
+        fontSize: 16,
+        chars: '01'
     };
 
     let mouse = { x: null, y: null };
     let drops = [];
 
+    // Measure actual character dimensions
+    function measureChar() {
+        ctx.font = `bold ${config.fontSize}px "Courier New", monospace`;
+        const metrics = ctx.measureText('0');
+        charWidth = metrics.width;
+        // For monospace fonts, approximate height as fontSize
+        charHeight = config.fontSize * 1.2; // Add some line height
+    }
+
     function resize() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.parentElement.getBoundingClientRect(); // Use parent to fill section
+        // Use window dimensions since canvas is fixed
+        const newWidth = Math.floor(window.innerWidth);
+        const newHeight = Math.floor(document.documentElement.scrollHeight);
 
-        const newWidth = rect.width * dpr;
-        const newHeight = rect.height * dpr;
-
-        // If width hasn't changed (allow small float tolerance), just update height and return
-        // This prevents reset on mobile scroll (address bar toggle)
+        // Mobile scroll optimization
         if (width && Math.abs(width - newWidth) < 1) {
             canvas.height = newHeight;
-            // Removed style.height assignment
+            canvas.style.height = newHeight + 'px';
             height = newHeight;
-            ctx.scale(dpr, dpr); // Re-apply scale for new content
             return;
         }
 
-        // Ensure accurate pixel mapping
+        // Set canvas internal resolution to match display size
         canvas.width = newWidth;
         canvas.height = newHeight;
 
-        // Removed style.width/height assignment - relying on CSS
+        // Also set CSS dimensions to match (prevents browser scaling)
+        canvas.style.width = newWidth + 'px';
+        canvas.style.height = newHeight + 'px';
 
-        width = canvas.width;
-        height = canvas.height;
+        width = newWidth;
+        height = newHeight;
 
-        ctx.scale(dpr, dpr); // Handle high DPI
+        // Measure character dimensions
+        measureChar();
 
-        // Reset Logic
-        // Calculate number of columns based on unscaled width
-        const colCount = Math.floor(rect.width / config.fontSize);
+        // Calculate columns based on measured character width
+        const colCount = Math.floor(width / charWidth);
         drops = [];
         for (let i = 0; i < colCount; i++) {
             drops[i] = {
-                y: Math.random() * -100, // randomized start
-                speed: Math.random() * 0.5 + 0.8, // Faster min speed to keep it moving
+                y: Math.random() * -100,
+                speed: Math.random() * 0.5 + 0.8,
                 char: '',
                 charChangeTimer: 0
             };
@@ -176,28 +183,26 @@ function initMatrixEffect() {
     }
 
     function draw(time) {
-        // Fade effect - Slower fade for longer trails
+        // Fade effect
         ctx.fillStyle = config.bgFade;
+        ctx.fillRect(0, 0, width, height);
 
-        const logicalWidth = width / (window.devicePixelRatio || 1);
-        const logicalHeight = height / (window.devicePixelRatio || 1);
-
-        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
-
+        // Set font (must be set on every frame)
         ctx.font = `bold ${config.fontSize}px "Courier New", monospace`;
+        ctx.textBaseline = 'top';
 
         for (let i = 0; i < drops.length; i++) {
             const drop = drops[i];
-            const x = i * config.fontSize;
+            const x = i * charWidth;
             const y = drop.y;
 
-            // Character Logic
+            // Update character
             if (time - drop.charChangeTimer > 100) {
                 drop.char = config.chars.charAt(Math.floor(Math.random() * config.chars.length));
                 drop.charChangeTimer = time;
             }
 
-            // Interaction
+            // Mouse interaction
             let finalX = x;
             let finalY = y;
             let isHovered = false;
@@ -207,24 +212,22 @@ function initMatrixEffect() {
                 const dy = y - mouse.y;
                 const dist = Math.sqrt(dx * dx + dy * dy);
 
-                if (dist < 120) {
+                if (dist < 80) {
                     isHovered = true;
                     const angle = Math.atan2(dy, dx);
-                    const force = (120 - dist) / 10;
-                    finalX += Math.cos(angle) * force * 5;
-                    finalY += Math.sin(angle) * force * 5;
+                    const force = (80 - dist) / 15;
+                    finalX += Math.cos(angle) * force * 2;
+                    finalY += Math.sin(angle) * force * 2;
                 }
             }
 
             // Styling
             if (isHovered) {
                 ctx.fillStyle = '#FFFFFF';
-                // Strong white glow
                 ctx.shadowBlur = 15;
                 ctx.shadowColor = '#FFFFFF';
                 ctx.globalAlpha = 1;
             } else {
-                // Occasional highlighted drop
                 if (Math.random() > 0.95) {
                     ctx.fillStyle = '#FFFFFF';
                     ctx.shadowBlur = 10;
@@ -232,26 +235,25 @@ function initMatrixEffect() {
                     ctx.globalAlpha = 1;
                 } else {
                     ctx.fillStyle = config.color;
-                    // Constant vivid glow
                     ctx.shadowBlur = 5;
                     ctx.shadowColor = config.color;
-                    // Base opacity higher for vividness
                     ctx.globalAlpha = Math.max(0.4, drop.speed - 0.2);
                 }
             }
 
+            // Draw character
             ctx.fillText(drop.char, finalX, finalY);
 
-            // Reset context
+            // Reset
             ctx.shadowBlur = 0;
             ctx.globalAlpha = 1;
 
             // Move
-            drop.y += drop.speed * config.fontSize;
+            drop.y += drop.speed * charHeight * 0.5;
 
-            // Loop
-            if (drop.y * (window.devicePixelRatio || 1) > height && Math.random() > 0.98) {
-                drop.y = -config.fontSize; // Reset to top
+            // Reset when off screen
+            if (drop.y > height && Math.random() > 0.98) {
+                drop.y = -charHeight;
                 drop.speed = Math.random() * 0.5 + 0.8;
             }
         }
@@ -259,7 +261,7 @@ function initMatrixEffect() {
         requestAnimationFrame((t) => draw(t));
     }
 
-    // Input Handling
+    // Input handling
     window.addEventListener('mousemove', (e) => {
         const rect = canvas.getBoundingClientRect();
         mouse.x = e.clientX - rect.left;
@@ -284,7 +286,7 @@ function initContactAnimation() {
     let width, height;
 
     // Configuration
-    const nodesCount = 40;
+    const nodesCount = 80;
     // Match connection behavior with about page network mesh
     const connectionRadius = 160;
     const pulseSpeed = 2;
@@ -397,8 +399,8 @@ function initContactAnimation() {
 
         // Draw Connections (match about page style)
         ctx.strokeStyle = '#00FAEA';
-        ctx.lineWidth = 1;
-        ctx.shadowBlur = 5;
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 10;
         ctx.shadowColor = '#00FAEA';
 
         for (let i = 0; i < nodes.length; i++) {
@@ -412,7 +414,7 @@ function initContactAnimation() {
                 if (dist < connectionRadius) {
                     // Quadratic fade like about page
                     const relDist = dist / connectionRadius;
-                    const alpha = Math.pow(1 - relDist, 2) * 0.8;
+                    const alpha = Math.pow(1 - relDist, 2) * 1.2;
                     ctx.globalAlpha = alpha;
 
                     ctx.beginPath();

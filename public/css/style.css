@@ -261,7 +261,7 @@ h2 {
     backdrop-filter: blur(10px);
     padding: 20px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 250, 234, 0.3);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
     width: 200px;
     animation: float 6s ease-in-out infinite;
@@ -391,7 +391,7 @@ h2 {
     border-radius: 8px;
     overflow-x: auto;
     /* Enable horizontal scroll on mobile */
-    border: 1px solid var(--border-color);
+    border: 1px solid rgba(0, 250, 234, 0.3);
 }
 
 .market-table {
@@ -418,6 +418,7 @@ h2 {
     font-size: 0.9rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    border-bottom: 2px solid rgba(0, 250, 234, 0.4);
 }
 
 .market-table tr:hover {
@@ -453,9 +454,11 @@ h2 {
 /* Footer */
 footer {
     padding: 60px 0 20px;
-    background: rgba(2, 10, 28, 0.8);
-    border-top: 1px solid var(--border-color);
+    background: #020a1c;
+    border-top: 1px solid rgba(0, 250, 234, 0.3);
     margin-top: auto;
+    position: relative;
+    z-index: 10;
 }
 
 .footer-grid {
@@ -860,7 +863,7 @@ footer {
 
 .value-card {
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--border-color);
+    border: 1px solid rgba(0, 250, 234, 0.3);
     padding: 30px;
     border-radius: 12px;
     margin-bottom: 20px;

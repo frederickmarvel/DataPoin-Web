@@ -25,17 +25,17 @@
                 <div class="hero-visual">
                     <!-- Abstract visual or platform mockup will go here -->
                     <div class="visual-placeholder">
-                        <div class="floating-card card-1">
+                        <div class="floating-card card-1" data-symbol="XAU/USD">
                             <div class="symbol">XAU/USD</div>
-                            <div class="price up">1,945.20</div>
+                            <div class="price" data-price>Loading...</div>
                         </div>
-                        <div class="floating-card card-2">
+                        <div class="floating-card card-2" data-symbol="EUR/USD">
                             <div class="symbol">EUR/USD</div>
-                            <div class="price down">1.0745</div>
+                            <div class="price" data-price>Loading...</div>
                         </div>
-                        <div class="floating-card card-4">
+                        <div class="floating-card card-4" data-symbol="BTC/USD">
                             <div class="symbol">BTC/USD</div>
-                            <div class="price up">65,400</div>
+                            <div class="price" data-price>Loading...</div>
                         </div>
                     </div>
                 </div>
@@ -140,6 +140,61 @@
 
         <!-- Footer -->
         <%- include('partials/footer') %>
+
+            <script>
+                // Update floating cards with live data
+                async function updateFloatingCards() {
+                    const cards = document.querySelectorAll('.floating-card[data-symbol]');
+
+                    for (const card of cards) {
+                        const symbol = card.getAttribute('data-symbol');
+                        const priceElement = card.querySelector('[data-price]');
+
+                        try {
+                            // Determine which API endpoint to use based on symbol
+                            let endpoint = '/api/market-data/forex';
+                            if (symbol.includes('XAU') || symbol.includes('XAG')) {
+                                endpoint = '/api/market-data/metals';
+                            } else if (symbol.includes('BTC') || symbol.includes('ETH')) {
+                                endpoint = '/api/market-data/crypto';
+                            }
+
+                            const response = await fetch(endpoint);
+                            if (!response.ok) throw new Error('Failed to fetch');
+
+                            const data = await response.json();
+                            const item = data.find(d => d.symbol === symbol);
+
+                            if (item) {
+                                // Format price based on symbol
+                                let formattedPrice;
+                                if (symbol.includes('BTC')) {
+                                    formattedPrice = item.bid.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                                } else if (symbol.includes('XAU')) {
+                                    formattedPrice = item.bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                                } else {
+                                    formattedPrice = item.bid.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+                                }
+
+                                priceElement.textContent = formattedPrice;
+
+                                // Update color based on change
+                                priceElement.className = 'price ' + (item.change >= 0 ? 'up' : 'down');
+                            }
+                        } catch (error) {
+                            console.error(`Error updating ${symbol}:`, error);
+                        }
+                    }
+                }
+
+                // Initial update
+                document.addEventListener('DOMContentLoaded', () => {
+                    updateFloatingCards();
+
+                    // Update every 3 seconds
+                    setInterval(updateFloatingCards, 3000);
+                });
+            </script>
 
 
 
