@@ -45,7 +45,18 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const response = await fetch(`${API_URL}/${category}`);
                 if (!response.ok) throw new Error('Network response was not ok');
-                const data = await response.json();
+                let data = await response.json();
+
+                // ALLOWED SYMBOLS (Strict Filter)
+                const ALLOWED_SYMBOLS = [
+                    'XAU/USD', 'XAG/USD', 'Crude Oil', 'Brent Oil', 'BTC/USD', 'ETH/USD', 'SOL/USD',
+                    'EUR/USD', 'USD/CNH', 'USD/IDR', 'USD/JPY', 'XPT/USD'
+                ];
+
+                data = data.filter(item => {
+                    return ALLOWED_SYMBOLS.some(allowed => item.symbol.includes(allowed) || allowed.includes(item.symbol));
+                });
+
                 renderTable(data);
             } catch (error) {
                 console.error('Error fetching market data:', error);
@@ -53,16 +64,37 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        function renderTable(data) {
-            // Clear existing
-            tableBody.innerHTML = '';
+        // Global store for live prices
+        window.livePrices = window.livePrices || {};
 
-            // Create rows
+        function renderTable(data) {
+            // Check for category switch (heuristic: data length or first item difference)
+            const currentRows = Array.from(tableBody.rows);
+            // If table is empty or first item is different, clear it (likely tab switch)
+            const isDifferentSet = currentRows.length === 0 || (data.length > 0 &&
+                !currentRows.some(r => r.querySelector('.symbol-cell')?.textContent === data[0].symbol));
+
+            if (isDifferentSet) {
+                tableBody.innerHTML = '';
+            }
+
             data.forEach(item => {
-                const row = document.createElement('tr');
+                // If we have valid live data for this symbol, DO NOT overwrite with mock data
+                if (window.livePrices[item.symbol]) {
+                    // Ensure row exists
+                    const existingRow = Array.from(tableBody.rows).find(r => r.querySelector('.symbol-cell')?.textContent === item.symbol);
+                    if (existingRow) return; // Skip overwrite
+                }
 
                 const changeClass = item.change >= 0 ? 'up' : 'down';
                 const priceClass = item.change >= 0 ? 'up' : 'down';
+
+                // Find existing row or create new
+                let row = Array.from(tableBody.rows).find(r => r.querySelector('.symbol-cell')?.textContent === item.symbol);
+                if (!row) {
+                    row = document.createElement('tr');
+                    tableBody.appendChild(row);
+                }
 
                 row.innerHTML = `
                     <td class="symbol-cell" data-label="Symbol">${item.symbol}</td>
@@ -71,8 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td class="${changeClass}" data-label="Change">${item.change > 0 ? '+' : ''}${item.change.toFixed(4)}</td>
                     <td class="${changeClass}" data-label="Change %">${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%</td>
                 `;
-
-                tableBody.appendChild(row);
             });
         }
 

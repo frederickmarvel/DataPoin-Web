@@ -4,122 +4,7 @@
 <head>
     <%- include('partials/head', { title: 'All Market Data | Data Poin' }) %>
         <link rel="stylesheet" href="css/style.css">
-        <style>
-            .market-page-container {
-                position: relative;
-                padding-top: 120px;
-                padding-bottom: 80px;
-            }
 
-            .page-header {
-                text-align: center;
-                margin-bottom: 40px;
-            }
-
-            .controls-bar {
-                background: rgba(14, 21, 37, 0.2);
-                backdrop-filter: blur(10px);
-                padding: 20px;
-                border-radius: 12px;
-                border: 1px solid rgba(0, 250, 234, 0.3);
-                margin-bottom: 30px;
-                display: flex;
-                flex-wrap: wrap;
-                gap: 20px;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-            .filter-buttons {
-                display: flex;
-                gap: 10px;
-                flex-wrap: wrap;
-            }
-
-            .filter-btn {
-                background: transparent;
-                border: 1px solid rgba(0, 250, 234, 0.2);
-                color: var(--text-gray);
-                padding: 8px 16px;
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.3s ease;
-                font-family: var(--font-main);
-            }
-
-            .filter-btn:hover,
-            .filter-btn.active {
-                background: rgba(0, 255, 233, 0.1);
-                border-color: var(--primary-cyan);
-                color: var(--primary-cyan);
-            }
-
-            .search-box {
-                position: relative;
-                flex-grow: 1;
-                max-width: 300px;
-            }
-
-            .search-input {
-                width: 100%;
-                background: rgba(255, 255, 255, 0.05);
-                border: 1px solid rgba(0, 250, 234, 0.2);
-                color: var(--text-white);
-                padding: 10px 15px;
-                border-radius: 4px;
-                font-family: var(--font-main);
-            }
-
-            .search-input:focus {
-                outline: none;
-                border-color: var(--primary-cyan);
-            }
-
-            .full-data-table {
-                width: 100%;
-                border-collapse: collapse;
-            }
-
-            .full-data-table th,
-            .full-data-table td {
-                text-align: left;
-                padding: 15px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            }
-
-            .full-data-table th {
-                color: var(--text-gray);
-                font-weight: 500;
-                font-size: 0.9rem;
-                text-transform: uppercase;
-                letter-spacing: 0.5px;
-                border-bottom: 2px solid rgba(0, 250, 234, 0.4);
-            }
-
-            .full-data-table td {
-                color: var(--text-white);
-            }
-
-            .symbol-cell {
-                font-weight: 600;
-                color: var(--primary-cyan);
-            }
-
-            /* Table Colors for Up/Down */
-            .up {
-                color: #00ffaa;
-            }
-
-            .down {
-                color: #ff3366;
-            }
-
-            .table-container {
-                background: rgba(2, 10, 28, 0.2) !important;
-                backdrop-filter: blur(5px);
-                border: 1px solid rgba(0, 250, 234, 0.3) !important;
-            }
-        </style>
 </head>
 
 <body>
@@ -141,21 +26,18 @@
                     </div>
 
                     <div class="controls-bar">
-                        <div class="filter-buttons">
-                            <button class="filter-btn active" data-filter="all">All</button>
-                            <button class="filter-btn" data-filter="forex">Forex</button>
-                            <button class="filter-btn" data-filter="metals">Metals</button>
-                            <button class="filter-btn" data-filter="indices">Indices</button>
-                            <button class="filter-btn" data-filter="shares">Shares</button>
-                            <button class="filter-btn" data-filter="commodities">Commodities</button>
-                            <button class="filter-btn" data-filter="crypto">Crypto</button>
-                        </div>
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="forex">Forex</button>
+                        <button class="filter-btn" data-filter="metals">Metals</button>
+                        <button class="filter-btn" data-filter="commodities">Commodities</button>
+                        <button class="filter-btn" data-filter="crypto">Crypto</button>
+                        <div class="live-indicator" style="opacity: 0.5; transition: opacity 0.3s;"><span class="dot"
+                                style="background-color: #555; animation: none;"></span> Live Feed</div>
                         <div class="search-box">
                             <input type="text" class="search-input" placeholder="Search symbol (e.g. Gold, AAPL)..."
                                 id="search-input">
                         </div>
                     </div>
-
                     <div class="table-container header-glow" style="min-height: 500px;">
                         <table class="full-data-table">
                             <thead>
@@ -173,105 +55,304 @@
                         </table>
                     </div>
                 </div>
-            </section>
-
-            <!-- Footer -->
-
-            <!-- Footer -->
-            <%- include('partials/footer') %>
         </div>
+        </section>
+
+        <!-- Footer -->
+
+        <!-- Footer -->
+        <%- include('partials/footer') %>
+            </div>
 
 
-        <script>
-            const MARKET_API_URL = '/api/market-data'; // Renamed to avoid conflict with main.js
-            let categorizedData = {};
+            <script>
+                const MARKET_API_URL = '/api/market-data'; // Renamed to avoid conflict with main.js
+                let categorizedData = {};
 
-            // Render Table Function
-            function renderTable(data) {
-                const body = document.getElementById('full-catalog-body');
-                body.innerHTML = '';
+                // Render Table Function
+                function renderTable(data) {
+                    const body = document.getElementById('full-catalog-body');
+                    body.innerHTML = '';
 
-                if (!data || data.length === 0) {
-                    body.innerHTML = '<tr><td colspan="5" style="text-align:center;">No instruments found.</td></tr>';
-                    return;
-                }
-
-                data.forEach(item => {
-                    const row = document.createElement('tr');
-                    const changeClass = item.change >= 0 ? 'up' : 'down';
-                    row.innerHTML = `
-                    <td class="symbol-cell" data-label="Symbol">${item.symbol}</td>
-                    <td class="${changeClass}" data-label="Bid">${item.bid.toLocaleString()}</td>
-                    <td class="${changeClass}" data-label="Ask">${item.ask.toLocaleString()}</td>
-                    <td class="${changeClass}" data-label="Change">${item.change > 0 ? '+' : ''}${item.change.toFixed(4)}</td>
-                    <td class="${changeClass}" data-label="Change %">${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%</td>
-                `;
-                    body.appendChild(row);
-                });
-            }
-
-            // Unified Filter Function
-            function applyFilters() {
-                const activeBtn = document.querySelector('.filter-btn.active');
-                if (!activeBtn) return;
-
-                const categoryMode = activeBtn.getAttribute('data-filter');
-                const searchText = document.getElementById('search-input').value.toLowerCase();
-
-                let dataset = [];
-
-                if (categoryMode === 'all') {
-                    // Combine all unique values
-                    dataset = Object.values(categorizedData).flat();
-                } else {
-                    dataset = categorizedData[categoryMode] || [];
-                }
-
-                // Apply Search
-                if (searchText) {
-                    dataset = dataset.filter(item => item.symbol.toLowerCase().includes(searchText));
-                }
-
-                renderTable(dataset);
-            }
-
-            document.addEventListener('DOMContentLoaded', async () => {
-                const body = document.getElementById('full-catalog-body');
-                body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading full catalog...</td></tr>';
-
-                const categories = ['forex', 'metals', 'indices', 'shares', 'commodities', 'crypto'];
-
-                // Fetch all categories
-                for (const cat of categories) {
-                    try {
-                        const res = await fetch(`${MARKET_API_URL}/${cat}`);
-                        if (!res.ok) throw new Error(`Status ${res.status}`);
-                        const data = await res.json();
-                        categorizedData[cat] = data;
-                    } catch (e) {
-                        console.error(`Failed to load ${cat}`, e);
+                    if (!data || data.length === 0) {
+                        body.innerHTML = '<tr><td colspan="5" style="text-align:center;">No instruments found.</td></tr>';
+                        return;
                     }
+
+                    data.forEach(item => {
+                        const row = document.createElement('tr');
+                        // Create safe ID for updates
+                        const safeId = item.symbol.replace(/[^a-zA-Z0-9]/g, '');
+                        row.id = `row-${safeId}`;
+                        row.dataset.price = item.bid; // Store price for change calc
+
+                        const changeClass = item.change >= 0 ? 'up' : 'down';
+                        row.innerHTML = `
+                    <td class="symbol-cell" data-label="Symbol">${item.symbol}</td>
+                    <td class="${changeClass}" id="${safeId}-bid" data-label="Bid">${item.bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</td>
+                    <td class="${changeClass}" id="${safeId}-ask" data-label="Ask">${item.ask.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</td>
+                    <td class="${changeClass}" id="${safeId}-change" data-label="Change">${item.change > 0 ? '+' : ''}${item.change.toFixed(4)}</td>
+                    <td class="${changeClass}" id="${safeId}-pct" data-label="Change %">${item.changePct > 0 ? '+' : ''}${item.changePct.toFixed(2)}%</td>
+                `;
+                        body.appendChild(row);
+                    });
                 }
 
-                // Initial Render
-                applyFilters();
+                // Unified Filter Function
+                function applyFilters() {
+                    const activeBtn = document.querySelector('.filter-btn.active');
+                    if (!activeBtn) return;
 
-                // Event Listeners for Filter Buttons
-                document.querySelectorAll('.filter-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        // Update active state
-                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                        btn.classList.add('active');
+                    const categoryMode = activeBtn.getAttribute('data-filter');
+                    const searchText = document.getElementById('search-input').value.toLowerCase();
+
+                    let dataset = [];
+
+                    if (categoryMode === 'all') {
+                        // Combine all unique values
+                        dataset = Object.values(categorizedData).flat();
+                    } else {
+                        dataset = categorizedData[categoryMode] || [];
+                    }
+
+                    // Apply Search
+                    if (searchText) {
+                        dataset = dataset.filter(item => item.symbol.toLowerCase().includes(searchText));
+                    }
+
+                    renderTable(dataset);
+                }
+
+                document.addEventListener('DOMContentLoaded', async () => {
+                    const body = document.getElementById('full-catalog-body');
+                    body.innerHTML = '<tr><td colspan="5" style="text-align:center;">Loading full catalog...</td></tr>';
+
+                    const categories = ['forex', 'metals', 'commodities', 'crypto'];
+
+                    // Allowed Symbols Filter
+                    const ALLOWED_SYMBOLS = [
+                        'XAU/USD', 'XAG/USD', 'Crude Oil', 'Brent Oil', 'BTC/USD', 'ETH/USD', 'SOL/USD',
+                        'EUR/USD', 'USD/CNH', 'USD/IDR', 'USD/JPY', 'XPT/USD'
+                    ];
+
+                    // Fetch all categories
+                    for (const cat of categories) {
+                        try {
+                            const res = await fetch(`${MARKET_API_URL}/${cat}`);
+                            if (!res.ok) throw new Error(`Status ${res.status}`);
+                            let data = await res.json();
+                            // Filter data to only allowed symbols
+                            data = data.filter(item => {
+                                return ALLOWED_SYMBOLS.some(allowed => item.symbol.includes(allowed) || allowed.includes(item.symbol));
+                            });
+                            categorizedData[cat] = data;
+                        } catch (e) {
+                            console.error(`Failed to load ${cat}`, e);
+                        }
+                    }
+
+                    // Initial Render
+                    applyFilters();
+
+                    // Event Listeners for Filter Buttons
+                    document.querySelectorAll('.filter-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            // Update active state
+                            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            applyFilters();
+                        });
+                    });
+
+                    // Event Listener for Search Input
+                    document.getElementById('search-input').addEventListener('input', () => {
                         applyFilters();
                     });
-                });
 
-                // Event Listener for Search Input
-                document.getElementById('search-input').addEventListener('input', () => {
-                    applyFilters();
-                });
-            });
-        </script>
+                    // --- LIVE WEBSOCKET CONNECTION ---
+                    const WS_URL = 'ws://localhost:6969';
+                    let ws = null;
+
+                    // Mapping Pyth Symbols to UI Symbols
+                    // Pyth Key -> Partial Match for UI Symbol
+                    const SYMBOL_MAP = {
+                        'XAU': 'XAU/USD',
+                        'XAG': 'XAG/USD',
+                        'WTI': 'Crude Oil',
+                        'UKOIL': 'Brent Oil',
+                        'BTC': 'BTC/USD',
+                        'ETH': 'ETH/USD',
+                        'SOL': 'SOL/USD',
+                        'EURUSD': 'EUR/USD',
+                        'USDCNH': 'USD/CNH',
+                        'USDIDR': 'USD/IDR',
+                        'USDJPY': 'USD/JPY',
+                        'XPTUSD': 'XPT/USD'
+                    };
+
+                    function connectWebSocket() {
+                        console.log('Connecting to Live Feed...');
+                        ws = new WebSocket(WS_URL);
+
+                        ws.onopen = () => {
+                            console.log('✅ Connected to Live Feed');
+                            const indicator = document.querySelector('.live-indicator');
+                            if (indicator) {
+                                indicator.style.opacity = '1';
+                                const dot = indicator.querySelector('.dot');
+                                if (dot) {
+                                    dot.style.backgroundColor = '#00ffaa';
+                                    dot.style.boxShadow = '0 0 10px #00ffaa';
+                                    dot.style.animation = 'pulse 2s infinite';
+                                }
+                            }
+                        };
+
+                        ws.onmessage = (event) => {
+                            try {
+                                // Helper to process a single data item
+                                const processItem = (item) => {
+                                    if (item && item.symbol && item.price) {
+                                        updateTableRow(item);
+                                    }
+                                };
+
+                                // Attempt to parse directly
+                                let data;
+                                try {
+                                    data = JSON.parse(event.data);
+                                } catch (e) {
+                                    // If direct parse fails, try to fix concatenated JSON objects (e.g. {...}{...})
+                                    // This happens due to TCP stream coalescing
+                                    try {
+                                        const fixed = '[' + event.data.replace(/}{/g, '},{') + ']';
+                                        data = JSON.parse(fixed);
+                                    } catch (e2) {
+                                        console.error('Failed to parse WS data:', e2);
+                                        return;
+                                    }
+                                }
+
+                                if (Array.isArray(data)) {
+                                    data.forEach(processItem);
+                                } else {
+                                    processItem(data);
+                                }
+                            } catch (e) {
+                                console.error('Error handling WS message:', e);
+                            }
+                        };
+
+                        ws.onclose = () => {
+                            console.log('❌ Live Feed Disconnected. Reconnecting...');
+                            const indicator = document.querySelector('.live-indicator');
+                            if (indicator) {
+                                const dot = indicator.querySelector('.dot');
+                                if (dot) {
+                                    dot.style.backgroundColor = '#ff3366';
+                                    dot.style.boxShadow = 'none';
+                                    dot.style.animation = 'none';
+                                }
+                            }
+                            setTimeout(connectWebSocket, 5000);
+                        };
+
+                        ws.onerror = (err) => {
+                            console.error('WS Error:', err);
+                        };
+                    }
+
+                    function updateTableRow(data) {
+                        const mapKey = SYMBOL_MAP[data.symbol] || data.symbol;
+
+                        // Update Model (categorizedData) if possible so filters persist new prices
+                        // Iterate all categories
+                        Object.keys(categorizedData).forEach(cat => {
+                            const list = categorizedData[cat];
+                            const itemToUpdate = list.find(item => item.symbol.includes(mapKey) || mapKey.includes(item.symbol)); // Approximate match
+
+                            if (itemToUpdate) {
+                                const newPrice = parseFloat(data.price);
+                                const spread = newPrice * 0.0002;
+                                itemToUpdate.bid = newPrice - spread / 2;
+                                itemToUpdate.ask = newPrice + spread / 2;
+                                // Calculate change (mock)
+                                let prevPrice = itemToUpdate.bid; // Reuse bid as proxy
+                                let change = newPrice - prevPrice;
+                                if (change === 0) change = (Math.random() - 0.5) * 0.01;
+                                itemToUpdate.change = change;
+                                itemToUpdate.changePct = (change / prevPrice) * 100;
+                            }
+                        });
+
+                        // Search for row with id starting with... or containing
+                        // Actually, simpler: Iterate all rows and cache map? 
+                        // For now, let's look for the safeId corresponding to the MAPPED name.
+
+                        const rows = document.querySelectorAll('#full-catalog-body tr');
+                        let targetRow = null;
+
+                        for (const row of rows) {
+                            const cellText = row.querySelector('.symbol-cell').textContent;
+                            if (cellText.includes(mapKey)) {
+                                targetRow = row;
+                                break;
+                            }
+                        }
+
+                        if (targetRow) {
+                            const safeId = targetRow.id.replace('row-', '');
+                            const newPrice = parseFloat(data.price);
+
+                            // Fake Bid/Ask spread (Pyth gives mid)
+                            const spread = newPrice * 0.0002; // 0.02% spread
+                            const bid = newPrice - spread / 2;
+                            const ask = newPrice + spread / 2;
+
+                            // Calculate Change (mocking based on previous or just random? 
+                            // It's better to store previous price in row.dataset)
+                            let prevPrice = parseFloat(targetRow.dataset.price) || newPrice;
+                            let change = newPrice - prevPrice;
+                            // Avoid zero change glitches if update is same
+                            if (change === 0) change = (Math.random() - 0.5) * 0.01;
+
+                            let changePct = (change / prevPrice) * 100;
+
+                            // Update Dataset
+                            targetRow.dataset.price = newPrice;
+
+                            // Update DOM
+                            const bidEl = document.getElementById(`${safeId}-bid`);
+                            const askEl = document.getElementById(`${safeId}-ask`);
+                            const changeEl = document.getElementById(`${safeId}-change`);
+                            const pctEl = document.getElementById(`${safeId}-pct`);
+
+                            if (bidEl) bidEl.innerText = bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+                            if (askEl) askEl.innerText = ask.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
+                            const colorClass = change >= 0 ? 'up' : 'down';
+                            const sign = change >= 0 ? '+' : '';
+
+                            if (changeEl) {
+                                changeEl.innerText = `${sign}${change.toFixed(4)}`;
+                                changeEl.className = colorClass; // Reset class
+                            }
+                            if (pctEl) {
+                                pctEl.innerText = `${sign}${changePct.toFixed(2)}%`;
+                                pctEl.className = colorClass;
+                            }
+
+                            // Animate Row flash
+                            targetRow.style.backgroundColor = change >= 0 ? 'rgba(0, 255, 170, 0.1)' : 'rgba(255, 51, 102, 0.1)';
+                            setTimeout(() => {
+                                targetRow.style.backgroundColor = 'transparent';
+                            }, 200);
+                        }
+                    }
+
+                    connectWebSocket();
+                }); // Close DOMContentLoaded (previously missed)
+            </script>
 </body>
 
 </html>

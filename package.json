@@ -11,9 +11,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@pythnetwork/hermes-client": "^2.1.0",
     "body-parser": "^2.2.2",
     "cors": "^2.8.5",
     "ejs": "^4.0.1",
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "ws": "^8.19.0"
   }
 }

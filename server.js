@@ -6,6 +6,14 @@ const path = require('path');
 const app = express();
 const PORT = 3000;
 
+// Start the Pyth Bridge as a separate process
+const { fork } = require('child_process');
+const bridgeProcess = fork(path.join(__dirname, 'pyth-bridge.js'));
+
+bridgeProcess.on('error', (err) => {
+    console.error('Failed to start pyth-bridge.js:', err);
+});
+
 // Middleware
 app.use(cors());
 app.use(bodyParser.json());
@@ -49,6 +57,7 @@ const marketData = {
         { symbol: "USD/SGD", bid: 1.3650, ask: 1.3655, change: 0.0020, changePct: 0.15 },
         { symbol: "USD/HKD", bid: 7.8250, ask: 7.8255, change: 0.0001, changePct: 0.00 },
         { symbol: "USD/CNH", bid: 7.2850, ask: 7.2860, change: 0.0150, changePct: 0.21 },
+        { symbol: "USD/IDR", bid: 15500.00, ask: 15505.00, change: 25.00, changePct: 0.16 },
     ],
     metals: [
         { symbol: "XAU/USD (Gold)", bid: 1945.20, ask: 1945.80, change: 12.50, changePct: 0.64 },
@@ -103,6 +112,7 @@ const marketData = {
         { symbol: "ETH/USD", bid: 3450, ask: 3455, change: 45, changePct: 1.30 },
         { symbol: "XRP/USD", bid: 0.62, ask: 0.63, change: -0.01, changePct: -1.50 },
         { symbol: "LTC/USD", bid: 75.40, ask: 75.60, change: 1.20, changePct: 1.60 },
+        { symbol: "SOL/USD", bid: 145.20, ask: 145.50, change: 2.50, changePct: 1.75 },
     ]
 };
 

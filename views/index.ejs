@@ -54,9 +54,8 @@
                 <div class="tabs-nav">
                     <button class="tab-btn active" data-tab="forex">Forex</button>
                     <button class="tab-btn" data-tab="metals">Metals</button>
-                    <button class="tab-btn" data-tab="future">Future</button>
-                    <button class="tab-btn" data-tab="stocks">Stocks</button>
-                    <button class="tab-btn" data-tab="commodities">Local Commodities</button>
+                    <button class="tab-btn" data-tab="commodities">Commodities</button>
+                    <button class="tab-btn" data-tab="crypto">Crypto</button>
                 </div>
 
                 <!-- Table Container -->
@@ -142,57 +141,184 @@
         <%- include('partials/footer') %>
 
             <script>
-                // Update floating cards with live data
-                async function updateFloatingCards() {
+                // --- CUSTOM WEBSOCKET CLIENT FOR INDEX PAGE ---
+                const WS_URL = 'ws://localhost:6969';
+                let ws = null;
+
+                const SYMBOL_MAP = {
+                    'XAU': 'XAU/USD',
+                    'XAG': 'XAG/USD',
+                    'WTI': 'Crude Oil',
+                    'UKOIL': 'Brent Oil',
+                    'BTC': 'BTC/USD',
+                    'ETH': 'ETH/USD',
+                    'SOL': 'SOL/USD',
+                    'EURUSD': 'EUR/USD',
+                    'USDCNH': 'USD/CNH',
+                    'USDIDR': 'USD/IDR',
+                    'USDJPY': 'USD/JPY',
+                    'XPTUSD': 'XPT/USD'
+                };
+
+                function connectWebSocket() {
+                    console.log('Connecting to Live Feed...');
+                    ws = new WebSocket(WS_URL);
+
+                    ws.onopen = () => {
+                        console.log('✅ Connected to Live Feed');
+                        const indicator = document.querySelector('.live-indicator');
+                        if (indicator) {
+                            const dot = indicator.querySelector('.dot');
+                            if (dot) {
+                                dot.style.backgroundColor = '#00ffaa';
+                                dot.style.boxShadow = '0 0 10px #00ffaa';
+                            }
+                        }
+                    };
+
+                    ws.onmessage = (event) => {
+                        try {
+                            // Helper to process a single data item
+                            const processItem = (item) => {
+                                if (item && item.symbol && item.price) {
+                                    updateFloatingCard(item);
+                                    updateHomeTable(item);
+                                }
+                            };
+
+                            // Attempt to parse directly
+                            let data;
+                            try {
+                                data = JSON.parse(event.data);
+                            } catch (e) {
+                                // If direct parse fails, try to fix concatenated JSON objects (e.g. {...}{...})
+                                try {
+                                    const fixed = '[' + event.data.replace(/}{/g, '},{') + ']';
+                                    data = JSON.parse(fixed);
+                                } catch (e2) {
+                                    console.error('Failed to parse WS data:', e2);
+                                    return;
+                                }
+                            }
+
+                            if (Array.isArray(data)) {
+                                data.forEach(processItem);
+                            } else {
+                                processItem(data);
+                            }
+                        } catch (e) {
+                            console.error('Error handling WS message:', e);
+                        }
+                    };
+
+                    ws.onclose = () => {
+                        console.log('❌ Live Feed Disconnected. Reconnecting...');
+                        const indicator = document.querySelector('.live-indicator');
+                        if (indicator) {
+                            const dot = indicator.querySelector('.dot');
+                            if (dot) {
+                                dot.style.backgroundColor = '#ff3366'; // Red
+                                dot.style.boxShadow = 'none';
+                            }
+                        }
+                        setTimeout(connectWebSocket, 5000);
+                    };
+                }
+
+                function updateFloatingCard(data) {
+                    // Check if it's one of the floating cards (XAU/USD, EUR/USD, BTC/USD)
+                    const mapKey = SYMBOL_MAP[data.symbol] || data.symbol;
                     const cards = document.querySelectorAll('.floating-card[data-symbol]');
 
                     for (const card of cards) {
-                        const symbol = card.getAttribute('data-symbol');
-                        const priceElement = card.querySelector('[data-price]');
-
-                        try {
-                            // Determine which API endpoint to use based on symbol
-                            let endpoint = '/api/market-data/forex';
-                            if (symbol.includes('XAU') || symbol.includes('XAG')) {
-                                endpoint = '/api/market-data/metals';
-                            } else if (symbol.includes('BTC') || symbol.includes('ETH')) {
-                                endpoint = '/api/market-data/crypto';
-                            }
-
-                            const response = await fetch(endpoint);
-                            if (!response.ok) throw new Error('Failed to fetch');
-
-                            const data = await response.json();
-                            const item = data.find(d => d.symbol === symbol);
-
-                            if (item) {
-                                // Format price based on symbol
+                        const cardSymbol = card.getAttribute('data-symbol');
+                        // Rough matching: if mapped name includes the card symbol or vice versa
+                        if (mapKey.includes(cardSymbol) || cardSymbol.includes(mapKey)) {
+                            const priceEl = card.querySelector('[data-price]');
+                            if (priceEl) {
+                                let newPrice = parseFloat(data.price);
                                 let formattedPrice;
-                                if (symbol.includes('BTC')) {
-                                    formattedPrice = item.bid.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-                                } else if (symbol.includes('XAU')) {
-                                    formattedPrice = item.bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                                // Formatting logic matching main.js
+                                if (cardSymbol.includes('BTC')) {
+                                    formattedPrice = newPrice.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+                                } else if (cardSymbol.includes('XAU')) {
+                                    formattedPrice = newPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                                 } else {
-                                    formattedPrice = item.bid.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+                                    formattedPrice = newPrice.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 4 });
                                 }
 
-                                priceElement.textContent = formattedPrice;
+                                priceEl.textContent = formattedPrice;
 
-                                // Update color based on change
-                                priceElement.className = 'price ' + (item.change >= 0 ? 'up' : 'down');
+                                // Assume previous price for simple color change or just use random fluctuation logic if no state
+                                // Simple logic: extract old, compare
+                                // Or purely on Pyth data? Pyth data has no "change" field unless we calculated it? 
+                                // Ah, the WS bridge sends { price: ... }. It doesn't send "change" relative to valid open.
+                                // We can store prev price in dataset
+
+                                const prev = parseFloat(card.dataset.lastPrice) || newPrice;
+                                const diff = newPrice - prev;
+
+                                card.dataset.lastPrice = newPrice;
+
+                                if (diff !== 0) {
+                                    priceEl.className = 'price ' + (diff > 0 ? 'up' : 'down');
+                                }
                             }
-                        } catch (error) {
-                            console.error(`Error updating ${symbol}:`, error);
                         }
                     }
                 }
 
-                // Initial update
-                document.addEventListener('DOMContentLoaded', () => {
-                    updateFloatingCards();
+                function updateHomeTable(data) {
+                    // Similar logic to market-data.ejs but for the smaller table text
+                    // The table is generated by main.js. We need to find rows by text content.
+                    const mapKey = SYMBOL_MAP[data.symbol] || data.symbol;
+                    const rows = document.querySelectorAll('#market-data-body tr');
 
-                    // Update every 3 seconds
-                    setInterval(updateFloatingCards, 3000);
+                    for (const row of rows) {
+                        const symbolCell = row.querySelector('.symbol-cell');
+                        if (symbolCell && symbolCell.textContent.includes(mapKey)) {
+                            // Register valid live data to prevent main.js overwrite
+                            window.livePrices = window.livePrices || {};
+                            window.livePrices[symbolCell.textContent] = true;
+
+                            // Found row
+                            const bidEl = row.querySelector('[data-label="Bid"]');
+                            const askEl = row.querySelector('[data-label="Ask"]');
+                            const changeEl = row.querySelector('[data-label="Change"]');
+                            const pctEl = row.querySelector('[data-label="Change %"]');
+
+                            const newPrice = parseFloat(data.price);
+                            const spread = newPrice * 0.0002;
+                            const bid = newPrice - spread / 2;
+                            const ask = newPrice + spread / 2;
+
+                            // Update text
+                            if (bidEl) bidEl.innerText = bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+                            if (askEl) askEl.innerText = ask.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
+                            // Visual flash
+                            const prev = parseFloat(row.dataset.lastPrice) || newPrice;
+                            const diff = newPrice - prev;
+                            row.dataset.lastPrice = newPrice;
+
+                            // Only update colors if meaningful change (simulated)
+                            if (diff !== 0) {
+                                const colorClass = diff > 0 ? 'up' : 'down';
+                                if (bidEl) bidEl.className = colorClass;
+                                if (askEl) askEl.className = colorClass;
+
+                                // Since we don't calculate Day Change in Bridge, we'll leave that static or 
+                                // simulate it. For now, let's just color the prices.
+                            }
+                        }
+                    }
+                }
+
+                // Initial load is handled by main.js (fetches API). 
+                // We just start listening for live updates.
+                document.addEventListener('DOMContentLoaded', () => {
+                    connectWebSocket();
                 });
             </script>
 
