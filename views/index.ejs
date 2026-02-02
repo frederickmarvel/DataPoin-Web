@@ -142,8 +142,13 @@
 
             <script>
                 // --- CUSTOM WEBSOCKET CLIENT FOR INDEX PAGE ---
-                const WS_URL = 'ws://localhost:6969';
+                const WS_URLS = [
+                    'ws://localhost:6969',
+                    'ws://217.216.110.33:6969/ws'
+                ];
+                let currentWsIndex = 0;
                 let ws = null;
+                let connectionRetries = 0;
 
                 const SYMBOL_MAP = {
                     'XAU': 'XAU/USD',
@@ -161,11 +166,13 @@
                 };
 
                 function connectWebSocket() {
-                    console.log('Connecting to Live Feed...');
-                    ws = new WebSocket(WS_URL);
+                    const url = WS_URLS[currentWsIndex];
+                    console.log(`Connecting to Live Feed: ${url}...`);
+                    ws = new WebSocket(url);
 
                     ws.onopen = () => {
-                        console.log('✅ Connected to Live Feed');
+                        console.log(`✅ Connected to Live Feed (${url})`);
+                        connectionRetries = 0; // Reset retries on success
                         const indicator = document.querySelector('.live-indicator');
                         if (indicator) {
                             const dot = indicator.querySelector('.dot');
@@ -212,7 +219,7 @@
                     };
 
                     ws.onclose = () => {
-                        console.log('❌ Live Feed Disconnected. Reconnecting...');
+                        console.log('❌ Live Feed Disconnected.');
                         const indicator = document.querySelector('.live-indicator');
                         if (indicator) {
                             const dot = indicator.querySelector('.dot');
@@ -221,7 +228,20 @@
                                 dot.style.boxShadow = 'none';
                             }
                         }
-                        setTimeout(connectWebSocket, 5000);
+
+                        // Switch source
+                        currentWsIndex = (currentWsIndex + 1) % WS_URLS.length;
+                        connectionRetries++;
+
+                        // Backoff strategy
+                        const delay = connectionRetries < 2 ? 1000 : 5000;
+                        console.log(`Reconnecting to alternate source in ${delay}ms...`);
+                        setTimeout(connectWebSocket, delay);
+                    };
+
+                    ws.onerror = (err) => {
+                        console.error('WS Error:', err);
+                        ws.close(); // Force close to trigger onclose logic
                     };
                 }
 
