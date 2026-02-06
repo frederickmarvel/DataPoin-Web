@@ -64,8 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+
         // Global store for live prices
         window.livePrices = window.livePrices || {};
+        window.wsConnected = false; // Track WebSocket connection
 
         function renderTable(data) {
             // Check for category switch (heuristic: data length or first item difference)
@@ -123,10 +125,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Initial Render
         fetchDataAndRender(currentCategory);
 
-        // Live Updates polling every 3 seconds
+        // Live Updates polling every 3 seconds - BUT ONLY if WebSocket is not connected
         clearInterval(updateInterval);
         updateInterval = setInterval(() => {
-            fetchDataAndRender(currentCategory);
+            // Skip API polling if WebSocket is providing live data
+            if (!window.wsConnected) {
+                fetchDataAndRender(currentCategory);
+            }
         }, 3000);
     }
 

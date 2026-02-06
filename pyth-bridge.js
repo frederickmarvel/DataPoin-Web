@@ -1,24 +1,8 @@
-const { HermesClient } = require("@pythnetwork/hermes-client");
 const WebSocket = require('ws');
 
-// Polyfill for Node < 20
-if (!AbortSignal.any) {
-    AbortSignal.any = (signals) => {
-        const controller = new AbortController();
-        for (const signal of signals) {
-            if (signal.aborted) {
-                controller.abort(signal.reason);
-                return controller.signal;
-            }
-            signal.addEventListener("abort", () => controller.abort(signal.reason), { once: true });
-        }
-        return controller.signal;
-    };
-}
-
 // 1. Configuration
-const PORT = 6969;
-const HERMES_URL = "https://hermes.pyth.network";
+const PORT = 6969; // Local bridge port
+const UPSTREAM_WS_URL = 'ws://217.216.110.33:6969/ws'; // Upstream source
 
 const PRICE_FEEDS = {
     '0x765d2ba906dbc32ca17cc11f5310a89e9ee1f6420508c63861f2f8ba4ee34bb2': 'XAU',
@@ -35,11 +19,8 @@ const PRICE_FEEDS = {
     '0x398e4bbc7cbf89d6648c21e08019d878967677753b3096799595c78f805a34e5': 'XPTUSD'
 };
 
-const priceIds = Object.keys(PRICE_FEEDS);
-
-// 2. Setup Clients
-const hermesClient = new HermesClient(HERMES_URL, {});
-const wss = new WebSocket.Server({ port: PORT }); // Create WebSocket Server
+// 2. Setup Local Server
+const wss = new WebSocket.Server({ port: PORT });
 
 console.log(`✅ WebSocket Server started on port ${PORT}`);
 
@@ -49,66 +30,87 @@ wss.on('connection', (ws) => {
     ws.on('error', (e) => console.error('Client WS Error:', e));
 });
 
-// 3. Start Polling Pyth
-async function startPythPolling() {
-    console.log(`Starting Pyth polling (${priceIds.length} feeds)...`);
+// 3. Connect to Upstream and Relay
+let upstreamWs = null;
 
-    setInterval(async () => {
-        try {
-            const updates = await hermesClient.getLatestPriceUpdates(priceIds);
+function connectUpstream() {
+    console.log(`Connecting to upstream: ${UPSTREAM_WS_URL}...`);
+    try {
+        upstreamWs = new WebSocket(UPSTREAM_WS_URL);
 
-            if (updates && updates.parsed) {
-                const messages = [];
+        upstreamWs.on('open', () => {
+            console.log('✅ Connected to upstream WebSocket');
+        });
 
-                for (const parsedUpdate of updates.parsed) {
-                    const priceFeed = parsedUpdate.price;
-                    const id = parsedUpdate.id;
+        upstreamWs.on('message', (rawBuffer) => {
+            try {
+                const rawString = rawBuffer.toString();
+                // Handle concatenated JSON objects (e.g. {...}{...}) which is common in some streams
+                // We wrap it in brackets and comma-separate to make it a valid JSON array
+                const fixedJson = '[' + rawString.replace(/}\s*{/g, '},{') + ']';
+                const updates = JSON.parse(fixedJson);
 
-                    if (priceFeed && id) {
-                        const symbol = PRICE_FEEDS[`0x${id}`] || 'UNKNOWN';
+                const processedMessages = [];
 
-                        // Calculate actual price
-                        const price = Number(priceFeed.price) * Math.pow(10, priceFeed.expo);
+                updates.forEach(update => {
+                    // Check structure: { type: 'price_update', price_feed: { ... } }
+                    if (update.type === 'price_update' && update.price_feed) {
+                        const priceFeed = update.price_feed;
+                        const id = priceFeed.id;
+                        const priceData = priceFeed.price;
 
-                        const payload = {
-                            symbol: symbol,
-                            priceId: `0x${id}`,
-                            price: price,
-                            conf: Number(priceFeed.conf),
-                            expo: priceFeed.expo,
-                            publishTime: priceFeed.publish_time,
-                            timestamp: new Date().toISOString()
-                        };
-                        messages.push(payload);
+                        if (id && priceData) {
+                            // Map ID to Symbol
+                            const symbol = PRICE_FEEDS[`0x${id}`] || 'UNKNOWN';
+
+                            // Calculate actual price: price * 10^expo
+                            const price = Number(priceData.price) * Math.pow(10, priceData.expo);
+
+                            const payload = {
+                                symbol: symbol,
+                                priceId: `0x${id}`,
+                                price: price,
+                                conf: Number(priceData.conf),
+                                expo: priceData.expo,
+                                publishTime: priceData.publish_time,
+                                timestamp: new Date().toISOString()
+                            };
+                            processedMessages.push(payload);
+                        }
                     }
-                }
+                });
 
-                // Broadcast updates to all connected clients
-                if (messages.length > 0) {
-                    const data = JSON.stringify(messages); // Send as Array to avoid concatenation issues naturally
-                    let sentCount = 0;
-
+                // Broadcast processed updates to all connected local clients
+                if (processedMessages.length > 0) {
+                    const data = JSON.stringify(processedMessages);
                     wss.clients.forEach(client => {
                         if (client.readyState === WebSocket.OPEN) {
-                            // We can send individual messages or the batch. 
-                            // Sending batch is more efficient and we handle arrays in frontend now.
-                            // But to maintain compatibility with existing "concatenated object" handler, 
-                            // we can send them either way. 
-                            // Let's send INDIVIDUAL messages for compatibility with the frontend's loop?
-                            // No, frontend handles Array.isArray now. Sending Array is cleaner.
                             client.send(data);
-                            sentCount++;
                         }
                     });
-
-                    process.stdout.write(`\r📡 Processed ${messages.length} updates. Sent to ${sentCount} clients.   `);
+                    // Optional: Log throughput
+                    // process.stdout.write(`\r📡 Relayed ${processedMessages.length} updates.`);
                 }
+
+            } catch (e) {
+                console.error('Error processing upstream message:', e.message);
             }
-        } catch (e) {
-            console.error("\nPolling error:", e.message);
-        }
-    }, 1000); // Poll every 1 second
+        });
+
+        upstreamWs.on('error', (err) => {
+            console.error('Upstream WS Error:', err.message);
+        });
+
+        upstreamWs.on('close', () => {
+            console.log('❌ Upstream connection closed. Reconnecting in 3s...');
+            setTimeout(connectUpstream, 3000);
+        });
+
+    } catch (err) {
+        console.error('Failed to create WebSocket client:', err);
+        setTimeout(connectUpstream, 3000);
+    }
 }
 
 // Start
-startPythPolling();
+connectUpstream();

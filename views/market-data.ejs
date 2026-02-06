@@ -171,8 +171,7 @@
 
                     // --- LIVE WEBSOCKET CONNECTION ---
                     const WS_URLS = [
-                        'ws://localhost:6969',
-                        'ws://217.216.110.33:6969/ws'
+                        `ws://${window.location.hostname}:6969`
                     ];
                     let currentWsIndex = 0;
                     let ws = null;
@@ -219,20 +218,18 @@
                             try {
                                 // Helper to process a single data item
                                 const processItem = (item) => {
-                                    if (item && item.symbol && item.price) {
+                                    if (item && item.symbol && (item.price !== undefined)) {
                                         updateTableRow(item);
                                     }
                                 };
 
-                                // Attempt to parse directly
                                 let data;
                                 try {
                                     data = JSON.parse(event.data);
                                 } catch (e) {
-                                    // If direct parse fails, try to fix concatenated JSON objects (e.g. {...}{...})
-                                    // This happens due to TCP stream coalescing
+                                    // Fallback for concatenated JSON objects
                                     try {
-                                        const fixed = '[' + event.data.replace(/}{/g, '},{') + ']';
+                                        const fixed = '[' + event.data.replace(/}\s*{/g, '},{') + ']';
                                         data = JSON.parse(fixed);
                                     } catch (e2) {
                                         console.error('Failed to parse WS data:', e2);
@@ -241,6 +238,10 @@
                                 }
 
                                 if (Array.isArray(data)) {
+                                    // Flatten if it's an array of arrays
+                                    if (data.length > 0 && Array.isArray(data[0])) {
+                                        data = data.flat();
+                                    }
                                     data.forEach(processItem);
                                 } else {
                                     processItem(data);

@@ -38,6 +38,10 @@ app.get('/market-data', (req, res) => {
     res.render('market-data', { path: '/market-data' });
 });
 
+app.get('/debug-ws', (req, res) => {
+    res.render('debug-ws', { path: '/debug-ws' });
+});
+
 // Mock Database (Market Data)
 const marketData = {
     forex: [

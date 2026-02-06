@@ -143,12 +143,28 @@
             <script>
                 // --- CUSTOM WEBSOCKET CLIENT FOR INDEX PAGE ---
                 const WS_URLS = [
-                    'ws://localhost:6969',
-                    'ws://217.216.110.33:6969/ws'
+                    `ws://${window.location.hostname}:6969`
                 ];
                 let currentWsIndex = 0;
                 let ws = null;
                 let connectionRetries = 0;
+
+                // Debug Logger
+                function logDebug(msg, type = 'info') {
+                    console.log(`[${type.toUpperCase()}] ${msg}`);
+                    const debugBox = document.getElementById('ws-debug-box');
+                    if (debugBox) {
+                        const line = document.createElement('div');
+                        line.style.color = type === 'error' ? '#ff3366' : (type === 'success' ? '#00ffaa' : '#cccccc');
+                        line.style.fontSize = '12px';
+                        line.style.fontFamily = 'monospace';
+                        line.style.marginBottom = '4px';
+                        line.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+                        debugBox.prepend(line);
+                        // Keep only last 20 lines
+                        if (debugBox.children.length > 20) debugBox.lastChild.remove();
+                    }
+                }
 
                 const SYMBOL_MAP = {
                     'XAU': 'XAU/USD',
@@ -173,6 +189,7 @@
                     ws.onopen = () => {
                         console.log(`✅ Connected to Live Feed (${url})`);
                         connectionRetries = 0; // Reset retries on success
+                        window.wsConnected = true; // Signal to stop API polling
                         const indicator = document.querySelector('.live-indicator');
                         if (indicator) {
                             const dot = indicator.querySelector('.dot');
@@ -187,20 +204,19 @@
                         try {
                             // Helper to process a single data item
                             const processItem = (item) => {
-                                if (item && item.symbol && item.price) {
+                                if (item && item.symbol && (item.price !== undefined)) {
                                     updateFloatingCard(item);
                                     updateHomeTable(item);
                                 }
                             };
 
-                            // Attempt to parse directly
                             let data;
                             try {
                                 data = JSON.parse(event.data);
                             } catch (e) {
-                                // If direct parse fails, try to fix concatenated JSON objects (e.g. {...}{...})
+                                // Fallback for concatenated JSON objects (legacy support)
                                 try {
-                                    const fixed = '[' + event.data.replace(/}{/g, '},{') + ']';
+                                    const fixed = '[' + event.data.replace(/}\s*{/g, '},{') + ']';
                                     data = JSON.parse(fixed);
                                 } catch (e2) {
                                     console.error('Failed to parse WS data:', e2);
@@ -208,7 +224,12 @@
                                 }
                             }
 
+                            // Handle nested arrays (e.g. from batching)
                             if (Array.isArray(data)) {
+                                // Flatten if it's an array of arrays
+                                if (data.length > 0 && Array.isArray(data[0])) {
+                                    data = data.flat();
+                                }
                                 data.forEach(processItem);
                             } else {
                                 processItem(data);
@@ -220,6 +241,7 @@
 
                     ws.onclose = () => {
                         console.log('❌ Live Feed Disconnected.');
+                        window.wsConnected = false; // Re-enable API polling fallback
                         const indicator = document.querySelector('.live-indicator');
                         if (indicator) {
                             const dot = indicator.querySelector('.dot');

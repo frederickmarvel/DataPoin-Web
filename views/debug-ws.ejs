@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>WebSocket Debug</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #00ffaa;
+        }
+
+        .message {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(0, 255, 170, 0.1);
+            border-left: 3px solid #00ffaa;
+        }
+
+        .error {
+            border-left-color: #ff3366;
+            background: rgba(255, 51, 102, 0.1);
+            color: #ff3366;
+        }
+
+        #status {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .price-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .price-card {
+            background: rgba(0, 255, 170, 0.05);
+            padding: 10px;
+            border: 1px solid #00ffaa;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>WebSocket Data Debug</h1>
+    <div id="status">Connecting...</div>
+    <div id="messages"></div>
+    <div class="price-list" id="prices"></div>
+
+    <script>
+        const ws = new WebSocket(`ws://${window.location.hostname}:6969`);
+        const status = document.getElementById('status');
+        const messages = document.getElementById('messages');
+        const prices = document.getElementById('prices');
+        const latestPrices = {};
+
+        function log(msg, isError = false) {
+            const div = document.createElement('div');
+            div.className = isError ? 'message error' : 'message';
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            messages.insertBefore(div, messages.firstChild);
+            if (messages.children.length > 20) messages.lastChild.remove();
+        }
+
+        ws.onopen = () => {
+            status.textContent = '✅ Connected to WebSocket';
+            status.style.color = '#00ffaa';
+            log('Connected to WebSocket');
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                log(`Received ${Array.isArray(data) ? data.length : 1} price update(s)`);
+
+                const items = Array.isArray(data) ? data : [data];
+                items.forEach(item => {
+                    if (item.symbol && item.price !== undefined) {
+                        latestPrices[item.symbol] = item.price;
+                    }
+                });
+
+                // Update price display
+                prices.innerHTML = '';
+                Object.entries(latestPrices).forEach(([symbol, price]) => {
+                    const card = document.createElement('div');
+                    card.className = 'price-card';
+                    card.innerHTML = `<strong>${symbol}</strong><br>${price.toFixed(2)}`;
+                    prices.appendChild(card);
+                });
+
+            } catch (e) {
+                log(`Parse error: ${e.message}`, true);
+            }
+        };
+
+        ws.onerror = (err) => {
+            log('WebSocket error: ' + err, true);
+        };
+
+        ws.onclose = () => {
+            status.textContent = '❌ Disconnected';
+            status.style.color = '#ff3366';
+            log('Disconnected from WebSocket', true);
+        };
+    </script>
+</body>
+
+</html>
