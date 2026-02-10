@@ -143,8 +143,8 @@
             <script>
                 // --- CUSTOM WEBSOCKET CLIENT FOR INDEX PAGE ---
                 const WS_URLS = [
-                    `ws://${window.location.hostname}:6969`,
-                    'ws://217.216.110.33:6969/ws'  // Fallback to direct upstream
+                    `wss://${window.location.host}/pyth-ws`,
+                    'wss://217.216.110.33:6969/ws'  // Fallback to direct upstream
                 ];
                 let currentWsIndex = 0;
                 let ws = null;
@@ -336,23 +336,41 @@
                             const bid = newPrice - spread / 2;
                             const ask = newPrice + spread / 2;
 
-                            // Update text
-                            if (bidEl) bidEl.innerText = bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-                            if (askEl) askEl.innerText = ask.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-
-                            // Visual flash
+                            // Calculate change from previous price
                             const prev = parseFloat(row.dataset.lastPrice) || newPrice;
-                            const diff = newPrice - prev;
+                            const change = newPrice - prev;
+                            const changePct = prev !== 0 ? (change / prev) * 100 : 0;
+                            
                             row.dataset.lastPrice = newPrice;
 
-                            // Only update colors if meaningful change (simulated)
-                            if (diff !== 0) {
-                                const colorClass = diff > 0 ? 'up' : 'down';
-                                if (bidEl) bidEl.className = colorClass;
-                                if (askEl) askEl.className = colorClass;
+                            // Determine color class
+                            const colorClass = change >= 0 ? 'up' : 'down';
+                            const sign = change >= 0 ? '+' : '';
 
-                                // Since we don't calculate Day Change in Bridge, we'll leave that static or 
-                                // simulate it. For now, let's just color the prices.
+                            // Update all fields
+                            if (bidEl) {
+                                bidEl.innerText = bid.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+                                bidEl.className = colorClass;
+                            }
+                            if (askEl) {
+                                askEl.innerText = ask.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+                                askEl.className = colorClass;
+                            }
+                            if (changeEl) {
+                                changeEl.innerText = `${sign}${change.toFixed(4)}`;
+                                changeEl.className = colorClass;
+                            }
+                            if (pctEl) {
+                                pctEl.innerText = `${sign}${changePct.toFixed(2)}%`;
+                                pctEl.className = colorClass;
+                            }
+
+                            // Flash animation on row
+                            if (change !== 0) {
+                                row.style.backgroundColor = change > 0 ? 'rgba(0, 255, 170, 0.1)' : 'rgba(255, 51, 102, 0.1)';
+                                setTimeout(() => {
+                                    row.style.backgroundColor = 'transparent';
+                                }, 200);
                             }
                         }
                     }

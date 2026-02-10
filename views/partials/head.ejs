@@ -1,11 +1,57 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>
-    <%= title %>
-</title>
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<!-- SEO Meta Tags -->
+<title><%= title || 'Data Poin | Premium Real-Time Market Data Feed' %></title>
+<meta name="description" content="Access premium real-time market data for Forex, Commodities, Indices, Cryptocurrencies, and Stocks. Live WebSocket feeds powered by Pyth Network with institutional-grade accuracy.">
+<meta name="keywords" content="market data, real-time prices, forex, cryptocurrency, BTC, ETH, gold, silver, crude oil, trading data, WebSocket, API, Pyth Network, live market feed">
+<meta name="author" content="Data Poin">
+<meta name="robots" content="index, follow">
+<meta name="language" content="English">
+<meta name="revisit-after" content="1 days">
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://datapoin.com/">
+<meta property="og:title" content="Data Poin | Premium Real-Time Market Data Feed">
+<meta property="og:description" content="Access premium real-time market data for Forex, Commodities, Indices, Cryptocurrencies, and Stocks with institutional-grade accuracy.">
+<meta property="og:image" content="/images/og-image.jpg">
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:url" content="https://datapoin.com/">
+<meta property="twitter:title" content="Data Poin | Premium Real-Time Market Data Feed">
+<meta property="twitter:description" content="Access premium real-time market data for Forex, Commodities, Indices, Cryptocurrencies, and Stocks with institutional-grade accuracy.">
+<meta property="twitter:image" content="/images/twitter-image.jpg">
+
+<!-- Canonical URL -->
+<link rel="canonical" href="https://datapoin.com/">
+
+<!-- Favicon -->
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <!-- CSS -->
 <link rel="stylesheet" href="css/style.css">
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Data Poin",
+  "url": "https://datapoin.com",
+  "description": "Premium real-time market data feed for Forex, Commodities, Indices, Cryptocurrencies, and Stocks",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://datapoin.com/search?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>

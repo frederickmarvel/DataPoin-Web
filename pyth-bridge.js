@@ -1,7 +1,7 @@
 const WebSocket = require('ws');
 
 // 1. Configuration
-const PORT = 6969; // Local bridge port
+const PORT = 6970; // Local bridge port (internal, proxied by nginx on 6969)
 const UPSTREAM_WS_URL = 'ws://217.216.110.33:6969/ws'; // Upstream source
 
 const PRICE_FEEDS = {

@@ -171,8 +171,8 @@
 
                     // --- LIVE WEBSOCKET CONNECTION ---
                     const WS_URLS = [
-                        `ws://${window.location.hostname}:6969`,
-                        'ws://217.216.110.33:6969/ws'  // Fallback to direct upstream
+                        `wss://${window.location.host}/pyth-ws`,
+                        'wss://217.216.110.33:6969/ws'  // Fallback to direct upstream
                     ];
                     let currentWsIndex = 0;
                     let ws = null;

@@ -21,25 +21,51 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public'))); // Serve static files from public directory
 
-// Page Routes
+// SEO Routes
+app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml');
+    res.sendFile(path.join(__dirname, 'public', 'sitemap.xml'));
+});
+
+app.get('/robots.txt', (req, res) => {
+    res.type('text/plain');
+    res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
+});
+
+// Page Routes with SEO titles
 app.get('/', (req, res) => {
-    res.render('index', { path: '/' });
+    res.render('index', { 
+        path: '/',
+        title: 'Data Poin | Premium Real-Time Market Data Feed'
+    });
 });
 
 app.get('/about', (req, res) => {
-    res.render('about', { path: '/about' });
+    res.render('about', { 
+        path: '/about',
+        title: 'About Us | Data Poin - Your Trusted Market Data Provider'
+    });
 });
 
 app.get('/contact', (req, res) => {
-    res.render('contact', { path: '/contact' });
+    res.render('contact', { 
+        path: '/contact',
+        title: 'Contact Us | Data Poin - Get in Touch for Market Data Solutions'
+    });
 });
 
 app.get('/market-data', (req, res) => {
-    res.render('market-data', { path: '/market-data' });
+    res.render('market-data', { 
+        path: '/market-data',
+        title: 'Live Market Data | Real-Time Forex, Crypto, Commodities & Indices'
+    });
 });
 
 app.get('/debug-ws', (req, res) => {
-    res.render('debug-ws', { path: '/debug-ws' });
+    res.render('debug-ws', { 
+        path: '/debug-ws',
+        title: 'WebSocket Debug | Test Real-Time Market Data Connection'
+    });
 });
 
 // Mock Database (Market Data)
